@@ -21,3 +21,20 @@ void init(int n) {
 }
 // Range [l, r] is a permutation of [1, r-l+1] if:
 // (pref[r] ^ pref[l-1]) == (val[1] ^ val[2] ^ ... ^ val[r-l+1])
+
+using u64 = uint64_t;
+struct chash {
+    size_t operator()(u64 x) const {
+        x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+        return x ^ (x >> 31);
+    }
+};
+
+// Setup (always set max_load_factor before reserve)
+unordered_map<u64, int, chash> mp;
+mp.max_load_factor(0.25); // use 0.5 if memory is tight
+mp.reserve(max_keys);
+
+// or the better option if GCC:
+#include <ext/pb_ds/assoc_container.hpp>
+__gnu_pbds::gp_hash_table<u64, int, chash> mp;
