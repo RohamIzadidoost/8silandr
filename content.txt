@@ -94,3 +94,4 @@ circles.cpp	Circles, Tangents, MEC, inCircle, Areas
 
 [Checklist and Formulas]
 checklist.cpp	WA / TLE / RE Checklist, Complexity, Formulas
+speed.cpp	Speed Tips, Fast Reader, Barrett
