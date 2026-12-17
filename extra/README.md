@@ -39,3 +39,10 @@ kruskal_mst.cpp, topo_sort.cpp, dijkstra.cpp, grid_bfs.cpp, scc.cpp,
 dsu_on_tree.cpp, knapsack_binary_splitting.cpp, Count_graphts.cpp
 (its Pruefer part lives on as cpp/prufer.cpp; graph counting, Matrix-Tree,
 BEST and LGV notes are still in extra/Count_graphts.cpp).
+
+## Removed for now (theory not learned yet)
+
+miller_rabin.cpp (Miller-Rabin, Pollard Rho), modmath.cpp (Phi, BSGS,
+mod sqrt, Lucas, Berlekamp-Massey), sam.cpp (suffix automaton,
+palindromic tree). The SAM that was appended to SuffixArray.cpp is
+in git history.

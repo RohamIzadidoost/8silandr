@@ -63,8 +63,7 @@ z_function.cpp	Z-Function
 kmp.cpp	KMP / Prefix Function
 manacher.cpp	Manacher
 ahoo.cpp	Aho-Corasick
-SuffixArray.cpp	Suffix Array, LCP, Applications (+ SAM)
-sam.cpp	Suffix Automaton, Palindromic Tree
+SuffixArray.cpp	Suffix Array, LCP, Applications
 
 [Dynamic Programming]
 dp_opt.cpp	DP Optimizations
@@ -77,8 +76,6 @@ largest_zero_submatrix.cpp	Largest Zero Submatrix
 [Math]
 numbertheory.cpp	GCD and Modular Power
 crt.cpp	Extended GCD, Inverse, CRT
-miller_rabin.cpp	Miller-Rabin and Pollard Rho
-modmath.cpp	Phi, BSGS, Mod Sqrt, Lucas, Berlekamp-Massey
 mobius.cpp	M\"obius Inversion
 most divisors.cpp	Highly Composite Numbers, Prime Counts
 catalan.cpp	Catalan Numbers
