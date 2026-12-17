@@ -69,7 +69,7 @@ for(int i=n; i>=1; i--) {
     }
 }
 
-[5. ALIENS TRICK (WQS BINARY SEARCH)]
+[5. ALIENS TRICK (WQS BINARY SEARCH)] (full tested version: next section)
 - Form: dp[k][n] is the max value using exactly k items. f(k) must be concave/convex.
 - Strategy: Binary search a penalty 'p' for using an item. Solve f(p) = max(dp[n] - p*count).
 - Code:

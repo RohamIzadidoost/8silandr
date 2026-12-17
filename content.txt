@@ -57,6 +57,7 @@ sam.cpp	Suffix Automaton, Palindromic Tree
 
 [Dynamic Programming]
 dp_opt.cpp	DP Optimizations
+aliens.cpp	Aliens Trick (WQS Binary Search)
 Convex hull trick.cpp	Convex Hull Trick (Deque)
 SOS.cpp	Subset Sum over Masks
 largest_zero_submatrix.cpp	Largest Zero Submatrix
