@@ -1,23 +1,24 @@
-inline void add(int ind , ll i , ll v){
-	for(i ++ ; i < mod ; i += i & -i){
-		fen[ind][i] += v ; 
-		//cout <<" bomb " << i << endl ; 
-	}
+inline void add(int ind, int i, ll v) {
+    for (; i <= n; i += i & -i)
+        fen[ind][i] += v;
 }
-inline void ADD(ll l , ll r , ll x){
-	add(0 , l , x) ; 
-	add(0 , r+1 , -1 * x) ; 
-	add(1 , l , x * (l - 1ll)) ; 
-	add(1 , r + 1 , -1 * x * r) ; 
+
+// Adds x to all elements in [l, r] (1-based)
+inline void ADD(int l, int r, ll x) {
+    add(0, l, x);
+    add(0, r + 1, -x);
+    add(1, l, x * (l - 1));
+    add(1, r + 1, -x * r);
 }
-ll get(int ind , ll i){
-	ll res =0 ; 
-	for(i ++ ; i > 0 ; i -= i & -i){
-		if(fen[ind].find(i) != fen[ind].end())
-			res += fen[ind][i] ; 
-	}
-	return res ; 
+
+ll get(int ind, int i) {
+    ll res = 0;
+    for (; i > 0; i -= i & -i)
+        res += fen[ind][i];
+    return res;
 }
-ll GET(ll i){
-	return get(0 , i) * i - get(1 , i) ; 
+
+// Prefix sum of [1, i]
+ll GET(int i) {
+    return get(0, i) * i - get(1, i);
 }
