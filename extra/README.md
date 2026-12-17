@@ -51,3 +51,4 @@ inverse) and ntt_poly_product.cpp: fft.cpp (the team's own FFT + NTT) is
 enough for now. The FFT-applications text from fwht.cpp is in git history.
 delaunay.cpp (Bowyer-Watson), burnside.cpp (Burnside / Polya),
 bulldozer.cpp (rotating sweep line): rarely needed, cut for space.
+catalan.cpp: removed by the team.

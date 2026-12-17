@@ -1,5 +1,7 @@
-#pragma GCC optimize("Ofast,unroll-loops,fast-math")
-#include<bits/stdc++.h>
+#pragma GCC optimize("O3,unroll-loops")
+#include <bits/allocator.h>
+#pragma GCC target("avx2,bmi,bmi2,popcnt,lzcnt") // no AVX2? drop
+#include <bits/stdc++.h>
 using namespace std;
 typedef long long ll ;
 #define pll pair<ll , ll >
@@ -11,8 +13,10 @@ typedef long long ll ;
 #define migmig ios::sync_with_stdio(false);cin.tie(0);cout.tie(0);
 #define pb push_back
 // BIG p : 1000000000000037 , 100000000003
-ll poww(ll a, ll b, ll md) {
-    return (!b ? 1 : (b & 1 ? a * poww(a * a % md, b / 2, md) % md : poww(a * a % md, b / 2, md) % md));
+ll poww(ll a , ll b , ll md){
+    ll r = 1 ; a %= md ;
+    for( ; b ; b >>= 1 , a = a * a % md) if(b & 1) r = r * a % md ;
+    return r ;
 }
 const int maxn = 1000*100+5 ;
 const ll inf = 9223372036854775807 ;

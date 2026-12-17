@@ -78,7 +78,6 @@ numbertheory.cpp	GCD and Modular Power
 crt.cpp	Extended GCD, Inverse, CRT
 mobius.cpp	M\"obius Inversion
 most divisors.cpp	Highly Composite Numbers, Prime Counts
-catalan.cpp	Catalan Numbers
 matrix.cpp	Matrix (any size, pow)
 gauss.cpp	Gauss Elimination, Determinant
 fft.cpp	FFT and NTT (conv, convMod)
