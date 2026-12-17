@@ -83,9 +83,7 @@ burnside.cpp	Burnside and P\'olya
 matrix.cpp	Matrix (any size, pow)
 gauss.cpp	Gauss Elimination, Determinant
 fft.cpp	FFT and NTT (conv, convMod)
-fft_usecases.cpp	FFT Use Cases: Any-Mod Conv, BigInt, Wildcards, Poly Inverse
-ntt_poly_product.cpp	Product of Many Polynomials (NTT + PQ)
-fwht.cpp	FWHT and FFT Applications
+fwht.cpp	FWHT (XOR / AND / OR Convolution)
 simluated_annealing.cpp	Simulated Annealing
 
 [Randomized]

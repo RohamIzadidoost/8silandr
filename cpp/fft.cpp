@@ -82,8 +82,11 @@ vector<ll> convMod(vector<ll> a, vector<ll> b) {
     a.resize(need);
     return a;
 }
-/* NOTES: tested vs brute force (random +-1e6 values, sizes 1..60) and
-   5e5 x 5e5 (~0.25 s each). conv(): values may be negative; results
-   must stay below ~1e14 in absolute value, else use convMod / 3 NTT mods + CRT.
-   Other NTT primes (root 3): 7340033 (2^20), 469762049 (2^26), 1004535809 (2^21).
-   Squaring a polynomial: conv(a, a). Big powers: repeated squaring + trim. */
+/* NOTES: conv(): values may be negative; results must stay
+   below ~1e14 in absolute value, else use convMod.
+   Other NTT primes (root 3): 7340033 (2^20),
+   469762049 (2^26), 1004535809 (2^21).
+   All pairwise differences (CF 1398G): A[a_i] = 1,
+   B[x - a_i] = 1, C = conv(A, B); C[x + d] > 0 <=> some
+   a_j - a_i = d. Sums: A[a_i] = 1, conv(A, A).
+   Square: conv(a, a). Power k: binary exp + trim size. */

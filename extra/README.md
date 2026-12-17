@@ -46,3 +46,6 @@ miller_rabin.cpp (Miller-Rabin, Pollard Rho), modmath.cpp (Phi, BSGS,
 mod sqrt, Lucas, Berlekamp-Massey), sam.cpp (suffix automaton,
 palindromic tree). The SAM that was appended to SuffixArray.cpp is
 in git history.
+fft_usecases.cpp (any-mod conv, big-int multiply, wildcard matching, poly
+inverse) and ntt_poly_product.cpp: fft.cpp (the team's own FFT + NTT) is
+enough for now. The FFT-applications text from fwht.cpp is in git history.
