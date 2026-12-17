@@ -1,0 +1,78 @@
+\documentclass[10pt]{extarticle}
+% ICPC team notebook: landscape A4, 3 columns, max 25 pages.
+\usepackage[a4paper,landscape,margin=0.8cm,top=1.2cm,bottom=0.8cm,headsep=0.25cm,headheight=0.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{multicol}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{pdfpages}
+\usepackage{amsmath}
+\usepackage{titlesec}
+
+\title{8silandr ICPC Team Notebook}
+
+% ---------- header / footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textbf{8silandr} -- ICPC Team Notebook}
+\chead{\leftmark}
+\rhead{Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- compact headings ----------
+\titleformat{\section}{\normalsize\bfseries\sffamily}{\thesection}{0.5em}{}[\vspace{-0.3em}\hrule]
+\titlespacing*{\section}{0pt}{0.6em}{0.4em}
+\titleformat{\subsection}{\small\bfseries\sffamily}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{0.4em}{0.15em}
+
+\setlength{\columnsep}{0.4cm}
+\setlength{\columnseprule}{0.3pt}
+\setlength{\parindent}{0pt}
+
+% ---------- code style ----------
+\definecolor{kw}{RGB}{0,0,160}
+\definecolor{cm}{RGB}{0,110,0}
+\lstdefinestyle{base}{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{kw}\bfseries,
+  commentstyle=\color{cm},
+  stringstyle=\color{black},
+  breaklines=true,
+  breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  showstringspaces=false,
+  aboveskip=0.2em,
+  belowskip=0.2em,
+  xleftmargin=0pt,
+  frame=none,
+}
+\lstdefinestyle{cpp}{style=base,language=C++,deletestring=[b]',
+  deletekeywords={and,or,not,xor,bitand,bitor,compl,not_eq,or_eq,and_eq,xor_eq}}
+\lstdefinestyle{py}{style=base,language=Python}
+\lstdefinestyle{java}{style=base,language=Java}
+\lstdefinestyle{txt}{style=base,language={}}
+
+\begin{document}
+\begin{multicols*}{3}
+\begin{center}
+  {\Large\bfseries\sffamily 8silandr}\\[0.2em]
+  {\small ICPC Team Notebook}
+\end{center}
+\vspace{-0.5em}
+{\scriptsize
+\setcounter{tocdepth}{2}
+\renewcommand{\contentsname}{\vspace{-1.5em}}
+\tableofcontents
+}
+
+\input{contents.tex}
+
+\end{multicols*}
+\end{document}

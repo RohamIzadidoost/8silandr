@@ -1,20 +1,74 @@
-[Template]
-sublime_config 
-temp.cpp
-[Implementation]
-token.cpp
-[Data Structure]
-hld.cpp
+# Notebook table of contents, read by pdgen.py.
+# [Section name] starts a section; each following line is
+#   <filename><TAB><subsection title>
+# (filenames may contain spaces, so the TAB is required).
+# Lines starting with '#' are comments.
 
+[Template and Setup]
+temp.cpp	Template
+debug.cpp	Stress Testing (Generator + Script)
+random.cpp	Random, Zobrist Hashing, Safe Hash Map
+STL.cpp	STL Tricks
+ordered_set.cpp	Ordered Set (PBDS)
+heap.cpp	Priority Queue
+overload.cpp	Operator Overloading
+set intersection.cpp	Set Intersection
+imp.cpp	C++ I/O and Strings
+token.cpp	Tokenizer
+imp.py	Python I/O
+
+[Data Structures]
+segment_struct.cpp	Segment Tree (Generic Node)
+fenwickpro.cpp	Fenwick: Range Add, Range Sum
+fen2d.cpp	2D Fenwick (Sparse)
+sqrttree.cpp	Sqrt Tree
+max_xor_subset.cp	XOR Basis
+mex.cpp	Range MEX (Persistent Segment Tree)
+dynamic_connectivity.cpp	Offline Dynamic Connectivity
+MO's algo.cpp	Mo's Algorithm
+sqrt_moving_l_r.cpp	Mo's Order (Odd-Even Trick)
 
 [Graph]
-mcmf.cpp MinCostMaxFlow
-centroid.cpp Centroid
+scc.cpp	Strongly Connected Components
+2sat.cpp	2-SAT
+eularian tour.cpp	Eulerian Tour
+dinitz.cpp	Dinic Max Flow
+mcmf.cpp	Min Cost Max Flow
+hld.cpp	Heavy-Light Decomposition
+centroid.cpp	Centroid Decomposition
+Count_graphts.cpp	Counting Graphs, Pr\"ufer, Matrix-Tree
+game.cpp	Games on Graphs, Sprague-Grundy
 
 [Strings]
-ahoo.cpp Aho
-hash.cpp Hash
+hash.cpp	Polynomial Hash
+z_function.cpp	Z-Function
+manacher.cpp	Manacher
+ahoo.cpp	Aho-Corasick
+SuffixArray.cpp	Suffix Array and LCP
 
-[Dp]
-matrice.cpp Matrix
-SOS.cpp
+[Dynamic Programming]
+dp_opt.cpp	DP Optimizations
+Convex hull trick.cpp	Convex Hull Trick (Deque)
+SOS.cpp	Subset Sum over Masks
+largest_zero_submatrix.cpp	Largest Zero Submatrix
+
+[Math]
+numbertheory.cpp	GCD and Modular Power
+mobius.cpp	M\"obius Inversion
+most divisors.cpp	Highly Composite Numbers, Prime Counts
+catalan.cpp	Catalan Numbers
+burnside.cpp	Burnside and P\'olya
+matrice.cpp	Matrix Exponentiation
+ntt.cpp	NTT
+fwht.cpp	FWHT and FFT Applications
+simluated_annealing.cpp	Simulated Annealing
+
+[Geometry]
+lib.cpp	Integer Geometry Library (+ FFT)
+Geo.cpp	KACTL Point, Angle, Segment Intersection, Planar Faces
+Geometry.cpp	Polygon Area, Point in Triangle, Formulas
+convexhull.cpp	Convex Hull (Graham)
+convex_hull.cpp	Convex Hull (Upper/Lower, Extreme Point)
+circle.cpp	Circle-Circle Intersection and Area
+circle-line.cpp	Circle-Line Intersection
+point in circle.cpp	Point in Circumcircle

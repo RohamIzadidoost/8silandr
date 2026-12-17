@@ -31,7 +31,7 @@ void solve(int v , int h = 0)
 	v = find_centroid(v , sz[v]);
   	cout<<v <<"  level " << h << endl ; 
   	hide[v] = 1;	
-  	for(auto u : adj[cent])
+  	for(auto u : adj[v])
       	if(!hide[u])
           	solve(u , h + 1);
 }

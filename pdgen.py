@@ -1,14 +1,17 @@
 #!/usr/bin/python
+import os
+import re
 import subprocess
 code_dir = "./"
-title = "Sharif ACM-ICPC Team Notebook"
+title = "8silandr ICPC Team Notebook"
 
 def get_sections():
     sections = []
     section_name = None
     with open('content.txt', 'r') as f:
         for line in f:
-            if '#' in line: line = line[:line.find('#')]
+            line = line.rstrip('\n')
+            if line.lstrip().startswith('#'): continue
             line = line.strip()
             if len(line) == 0: continue
             if line[0] == '[':
@@ -18,10 +21,11 @@ def get_sections():
                     sections.append((section_name, subsections))
             else:
                 tmp = line.split('\t', 1)
-                if len(tmp) == 1:
-                    raise ValueError('Subsection parse error: %s' % line)
-                filename = tmp[0]
-                subsection_name = tmp[1]
+                filename = tmp[0].strip()
+                # no title given: use the file name without extension
+                subsection_name = tmp[1].strip() if len(tmp) == 2 else filename.rsplit('.', 1)[0]
+                if not os.path.exists(os.path.join(code_dir, filename)):
+                    raise ValueError('File not found: %s' % filename)
                 if section_name is None:
                     raise ValueError('Subsection given without section')
                 subsections.append((filename, subsection_name))
@@ -42,6 +46,29 @@ def get_style(filename):
     else:
         return 'txt'
 
+# pdflatex + listings cannot typeset multi-byte UTF-8 reliably, so every
+# listing is copied into build_dir with non-ASCII characters replaced.
+# This also avoids spaces/quotes in the file names passed to LaTeX.
+build_dir = "_build"
+ascii_map = {
+    '\u03bc': 'mu', '\u00d6': 'O', '\u00f6': 'o', '\u00fc': 'u', '\u00f3': 'o',
+    '\u2264': '<=', '\u2265': '>=', '\u221a': 'sqrt', '\uff01': '!', '\u00a0': ' ',
+    '\u00d7': 'x', '\u2192': '->', '\u2018': "'", '\u2019': "'", '\u201c': '"', '\u201d': '"',
+}
+
+def sanitized_copy(filename):
+    os.makedirs(build_dir, exist_ok=True)
+    with open(os.path.join(code_dir, filename), encoding='utf-8', errors='replace') as f:
+        text = f.read()
+    text = ''.join(ascii_map.get(ch, ch if ord(ch) < 128 else '?') for ch in text)
+    # long banner rules (=====, -----) cannot be line-broken: shorten them
+    text = re.sub(r'([=\-])\1{40,}', lambda m: m.group(1) * 40, text)
+    safe = ''.join(ch if ch.isalnum() or ch in '._-' else '_' for ch in filename)
+    out = os.path.join(build_dir, safe)
+    with open(out, 'w', encoding='ascii') as f:
+        f.write(text)
+    return out
+
 # TODO: check if this is everything we need
 def texify(s):
     #s = s.replace('\'', '\\\'')
@@ -56,11 +83,11 @@ def get_tex(sections):
             if get_style(filename) != 'pdf':
                 tex += '\\subsection{%s}\n' % texify(subsection_name)
             if get_style(filename) == 'pdf':
-                tex += '\\includepdf[pages=-,pagecommand={\pagestyle{fancy}}]{%s/%s}\n' % (code_dir, filename)
+                tex += r'\includepdf[pages=-,pagecommand={\pagestyle{fancy}}]{%s/%s}\n' % (code_dir, filename)
             elif get_style(filename) == 'tex':
                 tex += '\\input{%s/%s}\n' % (code_dir, filename)
             else:
-                tex += '\\raggedbottom\\lstinputlisting[style=%s]{%s/%s}\n' % (get_style(filename), code_dir, filename)
+                tex += '\\raggedbottom\\lstinputlisting[style=%s]{%s}\n' % (get_style(filename), sanitized_copy(filename))
             if get_style(filename) != 'pdf':
                 tex += '\\hrulefill\n'
         tex += '\n'
@@ -71,5 +98,5 @@ if __name__ == "__main__":
     tex = get_tex(sections)
     with open('contents.tex', 'w') as f:
         f.write(tex)
-    latexmk_options = ["latexmk", "-pdf", "notebook.tex"]
+    latexmk_options = ["latexmk", "-pdf", "-interaction=nonstopmode", "notebook.tex"]
     subprocess.call(latexmk_options)

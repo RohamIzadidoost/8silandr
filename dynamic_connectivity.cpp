@@ -29,7 +29,7 @@ struct log { int u, v, s; };
 vector<log> stk;
 
 int find(int i) {
-    while (i == p[i]) i = p[i];
+    while (i != p[i]) i = p[i];
     return i;
 }
 

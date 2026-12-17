@@ -1,0 +1,8 @@
+# LaTeX build artifacts from pdgen.py / latexmk
+_build/
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.toc
+*.out
