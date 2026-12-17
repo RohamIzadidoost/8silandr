@@ -7,34 +7,26 @@
 
 [Template and Setup]
 temp.cpp	Template
-pragmas.cpp	Pragmas
 debug.cpp	Stress Testing (Generator + Script)
 random.cpp	Random, Zobrist Hashing, Safe Hash Map
-hashmap.cpp	Anti-hack Hash (ints and pairs)
 STL.cpp	STL Tricks
 string_methods_ref.cpp	std::string Quick Reference
 ordered_set.cpp	Ordered Set (PBDS)
 heap.cpp	Priority Queue
 overload.cpp	Operator Overloading
 set intersection.cpp	Set Intersection
-coordinate_compression.cpp	Coordinate Compression
 Imp.cpp	C++ I/O and Strings
 token.cpp	Tokenizer
 impy.cpp	Python I/O
 bigint.cpp	ModInt and BigInt
 
 [Data Structures]
-dsu.cpp	DSU (Union-Find)
 dsu_bipartite.cpp	DSU Bipartite with Rollback
-segment_struct.cpp	Segment Tree (Generic Node)
-lazy_segtree.cpp	Lazy Segment Tree
 segtree_variants.cpp	Iterative Segtree, Range-Update Point-Query
 sparse_table.cpp	Sparse Table
 sqrt_decom.cpp	Sqrt Decomposition (Range Add, Range Sum)
-dynamic_segtree.cpp	Dynamic (Sparse) Lazy Segment Tree
 treap.cpp	Implicit Treap
 fenwickpro.cpp	Fenwick: Range Add, Range Sum
-fenwick_bit.cpp	Fenwick (BIT struct, kth)
 fen2d.cpp	2D Fenwick
 sqrttree.cpp	Sqrt Tree idea + Disjoint Sparse Table
 monotonic_queue.cpp	Monotonic Queue (Sliding Window Min)
@@ -46,15 +38,10 @@ MO's algo.cpp	Mo's Algorithm
 [Graph]
 floyd_warshall.cpp	Floyd-Warshall
 bellman_ford.cpp	Bellman-Ford, -INF, Negative Cycle
-kruskal_mst.cpp	DSU + Kruskal MST
 graph_basics.cpp	Prim MST
-topo_sort.cpp	Topological Sort (Kahn)
-dijkstra.cpp	Dijkstra (+ 0-1 BFS note)
-grid_bfs.cpp	Multi-Source Grid BFS + Path
 grid_directional_dijkstra.cpp	Grid Dijkstra with Direction (Turn Costs)
 lca_binary_lifting.cpp	LCA, K-th Ancestor, Distance
 virtual_tree.cpp	Virtual (Auxiliary) Tree
-scc.cpp	Strongly Connected Components
 2sat.cpp	2-SAT
 bridges.cpp	Bridges, Cut Vertices, Biconnected Comps
 eulerian_path.cpp	Eulerian Path/Circuit (Iterative Hierholzer)
@@ -64,9 +51,8 @@ matching.cpp	Hopcroft-Karp, Hungarian
 max_clique.cpp	Max Clique (Bron-Kerbosch)
 hld.cpp	Heavy-Light Decomposition
 centroid.cpp	Centroid Decomposition
-dsu_on_tree.cpp	DSU on Tree (Sack)
 rerooting_tree_dp.cpp	Rerooting Tree DP
-Count_graphts.cpp	Counting Graphs, Pr\"ufer, Matrix-Tree
+prufer.cpp	Pr\"ufer Sequences (Code + Facts)
 game.cpp	Games on Graphs, Sprague-Grundy
 
 [Strings]
@@ -83,7 +69,6 @@ sam.cpp	Suffix Automaton, Palindromic Tree
 dp_opt.cpp	DP Optimizations
 aliens.cpp	Aliens Trick (WQS Binary Search)
 lis.cpp	LIS (n log n)
-knapsack_binary_splitting.cpp	Bounded Knapsack (Binary Splitting)
 Convex hull trick.cpp	Convex Hull Trick (Deque)
 SOS.cpp	Subset Sum over Masks
 largest_zero_submatrix.cpp	Largest Zero Submatrix
