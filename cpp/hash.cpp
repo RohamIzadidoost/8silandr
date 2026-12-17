@@ -38,5 +38,4 @@ struct PalHash {
    search on the radius with pal (O(n log n)), or Manacher.
    LCP / lexicographic compare: binary search the LCP
    with get, then compare the next char. Fast single
-   mod: 2^61-1 with
-   __int128 multiplication. */
+   mod: 2^61-1 with __int128 multiplication. */
