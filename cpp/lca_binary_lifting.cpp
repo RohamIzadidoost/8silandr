@@ -32,3 +32,4 @@ int lca(int u, int v) {
 }
 
 int dist(int u, int v) { return dep[u] + dep[v] - 2 * dep[lca(u, v)]; }
+// Deep trees (n ~ 1e6): recursion may overflow, use an iterative BFS order.

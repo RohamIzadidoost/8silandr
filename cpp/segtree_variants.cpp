@@ -48,38 +48,3 @@ int get (int id, int l = 0, int r = N, int x = 1) {   // max of tags on root pat
     return max(get(id, md, r, x << 1 | 1), seg[x]);
 }
 // Range ADD + point query: tags add up -> seg[x] += val, get returns the sum.
-
-//rmq (sparse table), 1-indexed a[1..m], O(1) max query. dp[i][j] = max a[i..i+2^j-1]
-for (int i = 1; i <= m; i++) dp[i][0] = a[i];
-for (int j = 1; j < LG; j++)
-    for (int i = 1; i + (1 << j) <= m + 1; i++)
-        dp[i][j] = max(dp[i][j - 1], dp[i + (1 << (j - 1))][j - 1]);
-
-ll rmq (int l, int r) {             // max of a[l..r], inclusive
-    if (l > r) swap(l, r);
-    int x = r - l;
-    if (x == 0) return a[r];
-    x = 31 - __builtin_clz(x);
-    return max(dp[l][x], dp[l + (r - l + 1) - (1LL << x)][x]);
-}
-// Only for idempotent ops (min, max, gcd, and, or). Sum: Disjoint Sparse Table.
-
-// sqrt decomposition, 0-indexed: point update a[i] += x also does b[i / len] += x
-int len = (int) sqrt (n + .0) + 1; // size of the block and the number of blocks
-vector<int> b (len);
-for (int i = 0; i < n; ++i)
-    b[i / len] += a[i];
-// query sum [l, r] in O(sqrt n)
-int sum = 0;
-int c_l = l / len, c_r = r / len;
-if (c_l == c_r)
-    for (int i = l; i <= r; ++i)
-        sum += a[i];
-else {
-    for (int i = l; i <= (c_l + 1) * len - 1; i++)
-        sum += a[i];
-    for (int i = c_l + 1; i <= c_r - 1; ++i)
-        sum += b[i];
-    for (int i = c_r * len; i <= r; ++i)
-        sum += a[i];
-}

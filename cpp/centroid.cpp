@@ -26,3 +26,8 @@ void dfs (int v, char x) {
         if (!mark[u]) 
             dfs(u, x + 1);
 }
+/* Path problems: in dfs(v) after mark[c] = true, dfs from c over !mark nodes
+   collecting (dist, ...) per child subtree; combine with earlier subtrees,
+   then recurse. Total O(n log n) (x cost of merge).
+   Centroid tree: cpar[new centroid] = c of the parent call;
+   dist(u, w) = dist(u, c) + dist(c, w) for c = their lowest common centroid. */

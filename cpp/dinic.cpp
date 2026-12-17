@@ -60,3 +60,5 @@ struct Dinic {
         for (auto &v : adj) v.clear();
     }
 };
+// Matching recovery (left 1..nl): forward edge id u->v (u in left) is used iff edges[id].cap == 0
+// (unit caps). Max flow with int caps: INF must exceed any single path capacity.
