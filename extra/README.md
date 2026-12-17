@@ -14,9 +14,17 @@ same thing is in `cpp/`. Kept here for reference only.
 | MMbipartiteWeightless.cpp | matching.cpp (Hopcroft-Karp) |
 | centroid_decomp.cpp | centroid.cpp |
 | ntt.cpp | fft.cpp (conv + convMod) |
-| closest_pair.cpp | geo2.cpp (closest_pair) |
-| min_enclosing_circle.cpp | geo2.cpp (mec) |
-| convexhull.cpp | convex_hull.cpp |
+| closest_pair.cpp | convex.cpp (closestPair) |
+| min_enclosing_circle.cpp | circles.cpp (mec) |
+| convexhull.cpp | convex.cpp (convexHull) |
+| lib.cpp | geometry.cpp + convex.cpp + circles.cpp (one Point<T> type) |
+| Geo.cpp | geometry.cpp (Point, segInter, angleLess) |
+| Geometry.cpp | geometry.cpp (polygonArea2, inPolygon, formula notes) |
+| geo2.cpp | geometry.cpp / convex.cpp / circles.cpp |
+| convex_hull.cpp | convex.cpp (convexHull, extrVertex) |
+| circle.cpp | circles.cpp (circleInter, circleInterArea) |
+| circle-line.cpp | circles.cpp (circleLine) |
+| point in circle.cpp | circles.cpp (inCircle, exact __int128) |
 
 Also removed from bundles: Floyd / Bellman-Ford / Kruskal from graph_basics.cpp
 (-> floyd_warshall.cpp, bellman_ford.cpp, kruskal_mst.cpp) and the sparse table /

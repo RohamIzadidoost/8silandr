@@ -95,13 +95,8 @@ simluated_annealing.cpp	Simulated Annealing
 random_tricks.cpp	Sum/XOR Hashing, Sampling, Freivalds, Tree Hash, Color Coding, Tutte
 
 [Geometry]
-lib.cpp	Integer Geometry Library
-Geo.cpp	KACTL Point, Angle, Segment Intersection
-Geometry.cpp	Polygon Area, Point in Triangle, Formulas
-geo2.cpp	Segment Dist, Poly Cut, MEC, Closest Pair, Calipers, Half-planes
-convex_hull.cpp	Convex Hull (Upper/Lower, Extreme Point)
+geometry.cpp	Point, Lines, Segments, Polygons, Angle Sort
+convex.cpp	Convex Hull, Calipers, Minkowski, Closest Pair, Half-planes
+circles.cpp	Circles, Tangents, MEC, inCircle, Areas
 bulldozer.cpp	Rotating Sweep Line (Bulldozer): Min Triangle
 delaunay.cpp	Delaunay Triangulation (Bowyer-Watson)
-circle.cpp	Circle-Circle Intersection and Area
-circle-line.cpp	Circle-Line Intersection
-point in circle.cpp	Point in Circumcircle
