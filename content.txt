@@ -22,7 +22,7 @@ dsu.cpp	DSU (Union-Find)
 segment_struct.cpp	Segment Tree (Generic Node)
 fenwickpro.cpp	Fenwick: Range Add, Range Sum
 fen2d.cpp	2D Fenwick (Sparse)
-sqrttree.cpp	Sqrt Tree
+sqrttree.cpp	Sqrt Tree idea + Disjoint Sparse Table
 max_xor_subset.cp	XOR Basis
 mex.cpp	Range MEX (Persistent Segment Tree)
 dynamic_connectivity.cpp	Offline Dynamic Connectivity

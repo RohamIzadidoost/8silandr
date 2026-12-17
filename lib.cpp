@@ -93,6 +93,7 @@ ll gcd(ll a, ll b) {
     }
     return a;
 }
+// Pick: area2 = 2*in + bnd - 2. Returns {# interior, # boundary} lattice points.
 pair<ll,ll> insideBoundary(vector<P>&v){
     ll bnd=0,in=0;
     ll area2=polygonarea2(v);
@@ -110,6 +111,8 @@ bool ccw(const P& a, const P& b, const P& c) {
     return (b - a) * (c - a) > 0;
 }
  
+// Monotone chain. Output CLOCKWISE from the leftmost-lowest point and it KEEPS
+// collinear boundary points; to drop them use >= 0 in ccw().
 vector<P> convexhull(vector<P> v) {
     ll n = v.size(), k = 0;
     if (n == 1) return v;
@@ -339,6 +342,9 @@ pair<double,double> invertPoint(const P& p, const Circle& cir) {
 const double PI = acos(-1);
 using cd = complex<double>;
  
+// Recursive FFT, v.size() power of 2. Multiply: pad a, b to n >= |a|+|b|-1,
+// A = fft(a,0), B = fft(b,0), C[i] = A[i]*B[i], c = fft(C,1), round(c[i].real()).
+// Precision OK while results < ~1e15; for more use NTT.
 vector<cd> fft(vector<cd> v, bool invert) {
     int n = v.size();
     if (n == 1) return v;

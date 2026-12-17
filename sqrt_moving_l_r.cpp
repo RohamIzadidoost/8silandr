@@ -9,3 +9,5 @@ bool cmp(int a, int b) {
 	if(l1 % 2) return r2 < r1;
 	return r1 < r2;
 }
+// sq = block size; then use the add/rem loop of Mo's algorithm above.
+// Alternating r direction per block saves ~2x pointer moves.

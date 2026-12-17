@@ -22,3 +22,6 @@ void z_function(string s)
             right--;
         }
 }
+/* USAGE: s = pat + '$' + txt; z_function(s);  (z[0] is not set)
+   pat occurs at txt position i - |pat| - 1  iff  z[i] == |pat|.
+   # distinct substrings, period: smallest p with p + z[p] == n. O(n). */

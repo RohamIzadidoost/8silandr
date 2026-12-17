@@ -1,4 +1,5 @@
-// Salam
+// Graham scan. convex_hull(a, col): a becomes the hull, CLOCKWISE,
+// starting at the lowest (then leftmost) point; col = keep collinear points.
 struct pt {
     double x, y;
     bool typ;

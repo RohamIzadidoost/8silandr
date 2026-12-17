@@ -23,6 +23,12 @@ void Lcp(){
 		if(k) k -- ; 
 	}
 }
+/* USAGE: s = " " + s (1-indexed), n = |s| - 1; need (1 << (lg - 1)) >= n.
+   SA();  p[i] = start of i-th smallest suffix, i = 1..n
+   for (int i = 1; i <= n; i++) sa[p[i]] = i;   // sa = rank (MUST before Lcp)
+   Lcp(); lcp[r] = LCP(suffix p[r], suffix p[r + 1]), r = 1..n-1
+   O(n log^2 n): n = 2e5 OK. LCP(i, j) of any two = min lcp on rank range
+   (sparse table). NOTE: the code below uses sa[] as the sorted order. */
 
 === SUFFIX ARRAY APPLICATIONS ===
 

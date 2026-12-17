@@ -59,3 +59,10 @@ struct MAT {
 		return R ;
 	}
 };
+/* NOTES: square matrices only (n == m).  !! operator* reduces mod (mod-1)
+   (exponent trick: a^(F(n)) mod p uses Fermat) -> for normal use replace
+   (mod-1) by mod.  A[200][200] of ll = 320KB per MAT: keep n small or
+   shrink the array (stack!).
+   USAGE (Fibonacci): MAT M(2, 2); M.A[0][0] = M.A[0][1] = M.A[1][0] = 1;
+   MAT P = M ^ k;  // P.A[0][1] = F(k)
+   Linear recurrence of order d: d x d companion matrix, O(d^3 log k). */

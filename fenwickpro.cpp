@@ -1,3 +1,4 @@
+map<ll, ll> fen[2];   // sparse: indices up to `mod` (any big bound)
 inline void add(int ind , ll i , ll v){
 	for(i ++ ; i < mod ; i += i & -i){
 		fen[ind][i] += v ; 
@@ -21,3 +22,7 @@ ll get(int ind , ll i){
 ll GET(ll i){
 	return get(0 , i) * i - get(1 , i) ; 
 }
+/* USAGE: ADD(l, r, x): a[l..r] += x   (0 <= l <= r < mod - 1)
+   GET(i) = a[0] + ... + a[i];   sum(l, r) = GET(r) - GET(l - 1)
+   map -> O(log^2); small n: use arrays fen[2][maxn] (O(log n)) and
+   replace `mod` by maxn. Point update only: use one tree. */

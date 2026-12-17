@@ -58,3 +58,7 @@ struct SegmentTree {
         return merge(p1, p2);
     }
 };
+/* USAGE: SegmentTree st(n); st.build(a);
+   st.update(1, 0, n - 1, idx, val);   Node r = st.query(1, 0, n - 1, l, r);
+   To change what is stored: edit Node, Node() (= identity), merge().
+   Lazy (range add): add ll lz[4n]; push(node) to children before recursing. */

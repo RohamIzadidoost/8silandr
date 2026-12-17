@@ -78,3 +78,9 @@ void print_matching(int n_left) {
         }
     }
 }
+/* USAGE: memset(head, -1, sizeof head); ec = 0;   (before addEdge!)
+   addEdge(u, v, cap) directed; addEdge(u, v, c, c) undirected.
+   int f = dinic(s, t);  MAXE >= 2 * #edges.
+   O(V^2 E); unit capacities O(E sqrt V) (bipartite matching).
+   Min cut: after dinic, S side = {v : lv[v] < 1e8}.
+   Big capacities: change int -> ll (and the 1e9 default f). */

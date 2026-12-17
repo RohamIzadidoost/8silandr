@@ -1,3 +1,4 @@
+int sz[maxn]; bool hide[maxn]; vector<int> adj[maxn];
 void plant(int v , int p = -1)
 {
   	sz[v] = 1;
@@ -35,3 +36,9 @@ void solve(int v , int h = 0)
       	if(!hide[u])
           	solve(u , h + 1);
 }
+/* USAGE: solve(1). Every vertex is a centroid once, depth <= log n.
+   Path problems: in solve(v) after hide[v] = 1, dfs from v over
+   !hide nodes collecting (dist, ...) per child subtree; combine with
+   earlier subtrees, then recurse. Total O(n log n) (x cost of merge).
+   Centroid tree: cpar[new centroid] = centroid of the parent call;
+   dist(u, w) = dist(u, c) + dist(c, w) for c = their lowest common centroid. */

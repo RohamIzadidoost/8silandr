@@ -25,8 +25,8 @@ const int N = 2e5 + 5;
 struct edge { int u, v; };
 vector<edge> t[4 * N];
 int p[N], sz[N], ans[N], comps, n, q;
-struct log { int u, v, s; };
-vector<log> stk;
+struct lg_t { int u, v, s; };   // not "log": clashes with std::log
+vector<lg_t> stk;
 
 int find(int i) {
     while (i != p[i]) i = p[i];
@@ -44,8 +44,8 @@ void unite(int u, int v) {
 }
 
 void rollback(int lim) {
-    while (stk.size() > lim) {
-        log l = stk.back(); stk.pop_back();
+    while ((int)stk.size() > lim) {
+        lg_t l = stk.back(); stk.pop_back();
         p[l.v] = l.v;
         if (l.s) sz[l.u]--;
         comps++;

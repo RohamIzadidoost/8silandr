@@ -1,4 +1,9 @@
-//Aho 
+//Aho. node 0 = root, C[v][c] = goto, F[v] = failure link
+const int N = 1e6 + 5, SGM = 26;
+int C[N][SGM], F[N], ted[N], Q[N], L, R, ts; string S;
+// USAGE: for each pattern: S = pat; AddTrie();   then BuildAho() once.
+// Walk text: v = C[v][ch - 'a'] (always valid after build);
+// ted[v] = # of pattern occurrences ending at this text position.
 void AddTrie(){
     int v=0;
     for (char ch:S){
@@ -11,7 +16,7 @@ void BuildAho(){
     for (int i=0; i<SGM; i++) if (C[0][i]) Q[R++]=C[0][i];
     while (L<R){
         int v=Q[L++];
-        ted[v]++;
+        ted[v]+=ted[F[v]];   // # patterns ending here (suffix links)
         for (int i=0; i<SGM; i++){
             if (!C[v][i]) C[v][i]=C[F[v]][i];
             else{

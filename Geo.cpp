@@ -1,3 +1,6 @@
+// KACTL Point + Angle (exact sort by angle), segInter, polygonArea2,
+// bicomps (counts bridges). main(): reads m segments, builds the planar graph,
+// walks every face (next edge = next in angular order) and sums face areas.
 #include <bits/stdc++.h>
 #include <bits/extc++.h>
 using namespace std;

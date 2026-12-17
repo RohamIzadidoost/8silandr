@@ -63,6 +63,8 @@ def sanitized_copy(filename):
     text = ''.join(ascii_map.get(ch, ch if ord(ch) < 128 else '?') for ch in text)
     # long banner rules (=====, -----) cannot be line-broken: shorten them
     text = re.sub(r'([=\-])\1{40,}', lambda m: m.group(1) * 40, text)
+    # collapse runs of blank lines and drop trailing ones (saves space)
+    text = re.sub(r'\n[ \t]*(\n[ \t]*)+\n', '\n\n', text).strip('\n') + '\n'
     safe = ''.join(ch if ch.isalnum() or ch in '._-' else '_' for ch in filename)
     out = os.path.join(build_dir, safe)
     with open(out, 'w', encoding='ascii') as f:

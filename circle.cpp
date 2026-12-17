@@ -1,4 +1,7 @@
 #define _USE_MATH_DEFINES
+// needs: typedef long double ld; struct point { ld x, y; point(ld x=0, ld y=0) };
+//        bool is_zero(ld x) { return fabsl(x) < eps; }
+// intersect() assumes r >= other.r: call big.intersect(small).
 const int MAX_N = 2e5+10;
 const int INF = 1e9;
 const ld eps = 1e-8;
@@ -30,8 +33,8 @@ public:
     ld a = (r*r - other.r*other.r + dis*dis)/(2*dis);
     ld h = sqrt(r*r-a*a);
     point p2(o.x, o.y);
-    p2.x = a*(other.o.x - o.x)/dis;
-    p2.y = a*(other.o.y - o.y)/dis;
+    p2.x = o.x + a*(other.o.x - o.x)/dis;   // fixed: + o
+    p2.y = o.y + a*(other.o.y - o.y)/dis;
     if(is_zero(sumr-dis)) {
       v.push_back(p2);
       return make_pair(3, v);

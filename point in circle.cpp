@@ -1,4 +1,5 @@
-// returns positive if d is outside circle ABC, positive if d is inside it and 0 if it's on border
+// returns > 0 if d is OUTSIDE circle ABC, < 0 if INSIDE, 0 on the border.
+// point = pair<ll,ll>; use ll/__int128 for x (int overflows for |coord| > ~100)
 int inCircle (point a, point b, point c, point d){
 	if (cross(b - a, c - a) < 0)
 		swap(b, c);

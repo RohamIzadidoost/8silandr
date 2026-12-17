@@ -68,3 +68,8 @@ If the modulo is not NTT-friendly or coefficients exceed 10^9:
 Uses Fast Walsh-Hadamard Transform (O(N log N)).
 
 ================================================================================
+/* USAGE (XOR convolution c[i ^ j] += a[i] * b[j]), size = power of 2:
+   fwht(a, 0); fwht(b, 0); for i: a[i] *= b[i]; fwht(a, 1);  // a = c
+   Under a mod: replace "/= 2" by "* inv2 % mod" and keep values in [0, mod).
+   OR  conv: forward a[i+len+j] += a[i+j];  inverse  -= (no division).
+   AND conv: forward a[i+j] += a[i+len+j];  inverse  -= (no division). */

@@ -3,7 +3,20 @@ using namespace std;
 #define forn(i, n) for (int i = 0; i < int(n); ++i)
 #define sz(x) ((int) (x).size())
 
-#include "primitives.cpp"
+// primitives (primitives.cpp was missing from the repo; these are tested):
+typedef long double ld; const ld eps = 1e-9;
+bool gt(ld a, ld b) { return a > b + eps; }
+bool ge(ld a, ld b) { return a > b - eps; }
+struct pt {
+    ld x, y;
+    pt operator-(const pt& o) const { return {x - o.x, y - o.y}; }
+    ld operator%(const pt& o) const { return x * o.y - y * o.x; }   // cross
+    ld operator*(const pt& o) const { return x * o.x + y * o.y; }   // dot
+    pt rot() const { return {-y, x}; }                              // +90 deg
+    bool right() const { return x > eps || (fabsl(x) <= eps && y > eps); }  // angle in (-90, 90]
+    bool operator<(const pt& o) const { return fabsl(x - o.x) > eps ? x < o.x : y < o.y - eps; }
+    bool operator==(const pt& o) const { return fabsl(x - o.x) <= eps && fabsl(y - o.y) <= eps; }
+};
 
 bool cmpAngle(const pt &a, const pt &b) {
     bool ar = a.right(), br = b.right();
@@ -62,3 +75,7 @@ struct Hull {
         return kth(R % n);
     }
 };
+/* USAGE: Hull H; H.build(points);   (sorted + deduplicated inside)
+   pt p = H.mostDistant(dir);  // hull point maximizing dot(p, dir), O(log n)
+   e.g. max over points of a*x + b*y: dir = {a, b}.
+   kth(k): k-th hull vertex going along bot then back along top. */

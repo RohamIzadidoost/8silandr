@@ -79,3 +79,8 @@ struct MinCostMaxFlow {
  
 const ll MAXN = 402;
 MinCostMaxFlow<int, double, MAXN * 2, MAXN * MAXN> flow;
+/* USAGE: flow.add_edge(u, v, cap, cost); auto [f, c] = flow.max_flow(s, t);
+   Object is huge -> global. Negative costs OK (SPFA), no negative cycles.
+   Exactly k units: extra source s' with edge s'->s (cap k, cost 0).
+   Max cost: negate costs. Min cost (not max flow): stop when dist[t] >= 0.
+   Complexity O(F * V * E) worst case; fine for V ~ 400. */

@@ -14,6 +14,10 @@ int n, p[MAXN], q[MAXN];
 long long dp[MAXN], ans, a[MAXN];
 vector < int > points;
 
+bool cmp(int i, int j) { return p[i] < p[j]; }   // x asc (then y desc)
+// Problem: rectangles (p, q) not nested, cost a; pick a set maximizing
+// union area - sum a. dp[i] = p*q - a + max_j (dp[j] - p_j * q_i).
+// Lines pushed to the front with decreasing slope, queries q decreasing.
 int32_t main() {
     cin >> n;
     for (int i = 0; i < n; i++) {

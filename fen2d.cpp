@@ -31,3 +31,8 @@ int get( int x, int y )
     }
     return ans;
 }
+/* USAGE: 1-indexed, 1 <= x <= MAXX, 1 <= y <= MAXY.
+   update(x, y, v): a[x][y] += v;  get(x, y) = sum of a[1..x][1..y]
+   rect (x1,y1)-(x2,y2): get(x2,y2) - get(x1-1,y2) - get(x2,y1-1) + get(x1-1,y1-1)
+   map is slow (log^3): if MAXX*MAXY fits, use int tree[MAXX][MAXY];
+   offline: compress coordinates first. */

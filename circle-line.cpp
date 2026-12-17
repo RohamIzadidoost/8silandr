@@ -1,3 +1,5 @@
+// dist(a, b) here = SQUARED distance; needs point ops (+, -, ld * point), dot.
+// Returns the 2 intersection points; {q, INF} if tangent, {INF, INF} if none.
 typedef pair<point,point> ppp;
 const ld INF = 1e18;
 const ld eps = 1e-15;
