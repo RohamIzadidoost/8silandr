@@ -92,3 +92,6 @@ random_tricks.cpp	Sum/XOR Hashing, Sampling, Freivalds, Tree Hash, Color Coding,
 geometry.cpp	Point, Lines, Segments, Polygons, Angle Sort
 convex.cpp	Convex Hull, Calipers, Minkowski, Closest Pair, Half-planes
 circles.cpp	Circles, Tangents, MEC, inCircle, Areas
+
+[Checklist and Formulas]
+checklist.cpp	WA / TLE / RE Checklist, Complexity, Formulas
