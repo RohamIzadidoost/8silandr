@@ -338,38 +338,3 @@ pair<double,double> invertPoint(const P& p, const Circle& cir) {
 
     return {x, y};
 }
-
-const double PI = acos(-1);
-using cd = complex<double>;
- 
-// Recursive FFT, v.size() power of 2. Multiply: pad a, b to n >= |a|+|b|-1,
-// A = fft(a,0), B = fft(b,0), C[i] = A[i]*B[i], c = fft(C,1), round(c[i].real()).
-// Precision OK while results < ~1e15; for more use NTT.
-vector<cd> fft(vector<cd> v, bool invert) {
-    int n = v.size();
-    if (n == 1) return v;
- 
-    vector<cd> P[2];
-    for (int i = 0; i < n; i++) P[i & 1].push_back(v[i]);
- 
-    vector<cd> S0 = fft(P[0], invert);
-    vector<cd> S1 = fft(P[1], invert);
- 
-    vector<cd> res(n);
- 
-    cd wn = invert ? cd(cos(-2 * PI / n), sin(-2 * PI / n)) : cd(cos(2 * PI / n), sin(2 * PI / n));
- 
-    cd w(1);
-    for (int i = 0; i < n / 2; i++) {
-        res[i] = S0[i] + w * S1[i];
-        res[i + n / 2] = S0[i] - w * S1[i];
-        w *= wn;
-    }
- 
-    if (invert)
-        for (cd& x : res) x /= 2.0;
- 
-    return res;
-}
-
-

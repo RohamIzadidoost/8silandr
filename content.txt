@@ -65,12 +65,12 @@ most divisors.cpp	Highly Composite Numbers, Prime Counts
 catalan.cpp	Catalan Numbers
 burnside.cpp	Burnside and P\'olya
 matrice.cpp	Matrix Exponentiation
-ntt.cpp	NTT
+fft.cpp	FFT and NTT (conv, convMod)
 fwht.cpp	FWHT and FFT Applications
 simluated_annealing.cpp	Simulated Annealing
 
 [Geometry]
-lib.cpp	Integer Geometry Library (+ FFT)
+lib.cpp	Integer Geometry Library
 Geo.cpp	KACTL Point, Angle, Segment Intersection, Planar Faces
 Geometry.cpp	Polygon Area, Point in Triangle, Formulas
 convexhull.cpp	Convex Hull (Graham)
