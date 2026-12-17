@@ -104,6 +104,9 @@ ntt_poly_product.cpp	Product of Many Polynomials (NTT + PQ)
 fwht.cpp	FWHT and FFT Applications
 simluated_annealing.cpp	Simulated Annealing
 
+[Randomized]
+random_tricks.cpp	Sum/XOR Hashing, Sampling, Freivalds, Tree Hash, Color Coding, Tutte
+
 [Geometry]
 lib.cpp	Integer Geometry Library
 Geo.cpp	KACTL Point, Angle, Segment Intersection
