@@ -70,7 +70,7 @@ Count_graphts.cpp	Counting Graphs, Pr\"ufer, Matrix-Tree
 game.cpp	Games on Graphs, Sprague-Grundy
 
 [Strings]
-hash.cpp	Polynomial Hash
+hash.cpp	Double Hash (2 mods) + Palindrome Check
 segtree_hash.cpp	Segment Tree Hash (Range Assign)
 z_function.cpp	Z-Function
 kmp.cpp	KMP / Prefix Function
