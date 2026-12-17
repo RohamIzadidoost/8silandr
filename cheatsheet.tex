@@ -1,0 +1,3528 @@
+
+\documentclass[10pt]{article}
+
+% ---------- LANDSCAPE A4 ----------
+\usepackage[a4paper,landscape,margin=0.35cm]{geometry}
+
+% ---------- MULTICOLUMN ----------
+\usepackage{multicol}
+\setlength{\columnsep}{0.4cm}
+
+% ---------- CODE ----------
+\usepackage{listings}
+\usepackage{xcolor}
+
+\definecolor{bg}{RGB}{245,245,245}
+\definecolor{kw}{RGB}{0,0,120}
+\definecolor{cm}{RGB}{90,90,90}
+
+\lstset{
+    language=C++,
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\color{kw},
+    commentstyle=\color{cm},
+    numbers=none,
+    breaklines=true,
+    breakatwhitespace=false,
+    tabsize=2,
+    keepspaces=true,
+    columns=fullflexible,
+    showstringspaces=false,
+    frame=none,
+    backgroundcolor=\color{bg}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% ---------- TABLE OF CONTENTS ----------
+\begin{document}
+\tableofcontents
+\bigskip
+\begin{multicols*}{2}
+\textbf{2sat.cpp}\par
+\addcontentsline{toc}{section}{2sat.cpp}
+\begin{lstlisting}
+//harki mesle i khodesh 2 * i notesh 2 * i + 1 he
+//yale u -> v yani agar u yek baseh v ham bayad yek bashe
+vector<int> out[maxn * 2] , in[maxn * 2] , topol , adj[maxn];
+ 
+bool visited[maxn * 2];
+ 
+int color[maxn * 2] , c , val[maxn] , r[maxn] ;
+ 
+void add_edge(int v , int u)
+{
+	out[v].pb(u);
+	in[u].pb(v);
+}
+ 
+void dfs(int v)
+{
+	visited[v] = 1;
+	for(auto u : out[v])
+		if(!visited[u])
+			dfs(u);
+	topol.pb(v);
+}
+
+void sfd(int v)
+{
+	visited[v] = 1;
+	color[v] = c;
+	for(auto u : in[v])
+		if(!visited[u])
+			sfd(u);
+}
+for(int i = 0; i < 2 * n; i++)
+		if(!visited[i])
+			dfs(i);
+reverse(topol.begin() , topol.end());
+memset(visited , 0 , sizeof visited);
+for(int v = 1 ; v <= 2 * m + 1 ; v ++ )
+		if(!visited[v])
+			sfd(v) , c++;
+	for(int i = 1; i <= m; i++)
+		if(color[2 * i] == color[2 * i + 1])
+			return cout << "NO" << endl , 0;
+\end{lstlisting}
+\textbf{Convex hull trick.cpp}\par
+\addcontentsline{toc}{section}{Convex hull trick.cpp}
+\begin{lstlisting}
+#include <bits/stdc++.h>
+using namespace std;
+
+struct Line {
+    long long m, c;
+    Line(long long _m = 0ll, long long _c = 0ll) {m = (long long)_m; c = (long long)_c;}
+    long long find_y (int x) { return (m * (long long)(x)) + c;}
+    long double intersect_x (Line l) {return (long double)(l.c - c) / (long double)(m - l.m); }
+};
+deque < Line > dq;
+
+const int MAXN = 1e6 + 12;
+int n, p[MAXN], q[MAXN];
+long long dp[MAXN], ans, a[MAXN];
+vector < int > points;
+
+int32_t main() {
+    cin >> n;
+    for (int i = 0; i < n; i++) {
+        cin >> p[i] >> q[i] >> a[i];
+        points.push_back(i);
+    }
+    sort(points.begin(), points.end(), cmp);
+
+    dq.push_back(Line(0, 0));
+    for (int i = 0; i < n; i++) {
+        int ind = points[i];
+        while(dq.size() >= 2
+            && dq.back().find_y(q[ind]) <= dq[dq.size() - 2].find_y(q[ind]))
+            dq.pop_back();
+
+        dp[i] = ((long long)(p[ind]) * (long long)(q[ind])) - (long long)a[ind] + dq.back().find_y(q[ind]);
+        Line new_line(-1ll * p[ind], (long long)(dp[i]));
+
+        while (dq.size() >= 2
+            && dq[0].intersect_x(new_line) >= dq[0].intersect_x(dq[1]))
+            dq.pop_front();
+        dq.push_front(new_line);
+        ans = max(ans, dp[i]);
+    }
+
+    cout << ans;
+    return 0;
+}
+\end{lstlisting}
+\textbf{Count\_graphts.cpp}\par
+\addcontentsline{toc}{section}{Count\_graphts.cpp}
+\begin{lstlisting}
+=== COUNTING LABELED GRAPHS (COMPLETE) ===
+
+[EXPLANATION]
+1. Total: G(n) = 2^(n*(n-1)/2).
+2. Connected: C(n) = G(n) - (1/n) * sum_{k=1 to n-1} [k * comb(n, k) * C(k) * G(n-k)].
+   Alternative: C(n) = G(n) - sum_{k=1 to n-1} [comb(n-1, k-1) * C(k) * G(n-k)].
+3. Exactly k components: DP state dp[i][j] is the number of graphs with i vertices and j components.
+   dp[i][j] = sum_{s=1 to i-j+1} [comb(i-1, s-1) * C(s) * dp[i-s][j-1]].
+4. With m edges: Total is comb(n*(n-1)/2, m).
+5. Connected with m edges: C(n, m) = comb(N, m) - sum_{k=1 to n-1} [comb(n-1, k-1) * sum_{p=0 to m} (C(k, p) * comb((n-k)*(n-k-1)/2, m-p))].
+   where N = n*(n-1)/2.
+
+[USE CASES]
+- Problems asking for "Exactly K connected components".
+- Finding the number of connected graphs with a fixed number of edges (n-1 for trees, n for unicyclic).
+- Generating functions: C(x) = ln(G(x)) where G(x) is the EGF of all labeled graphs.
+
+[SOLVING STRATEGY]
+1. If only N is given (N <= 5000), use the O(N^2) C(n) recurrence.
+2. If N and K (components) are given, use the O(N^2 * K) DP.
+3. If N and M (edges) are given, use the O(N^3 * M) or O(N^2 * M) DP depending on constraints.
+4. For very large N, use NTT to compute the polynomial logarithm of the EGF.
+
+[CODE]
+typedef long long ll;
+const int MOD = 1e9 + 7;
+const int N = 505;
+ll g[N], c[N], dp[N][N], b[N][N];
+
+ll pwr(ll a, ll b) {
+    ll r = 1; a %= MOD;
+    while (b) {
+        if (b & 1) r = r * a % MOD;
+        a = a * a % MOD; b >>= 1;
+    }
+    return r;
+}
+
+void prec(int n) {
+    for (int i = 0; i <= n; i++) {
+        b[i][0] = 1;
+        for (int j = 1; j <= i; j++)
+            b[i][j] = (b[i-1][j-1] + b[i-1][j]) % MOD;
+    }
+    for (int i = 1; i <= n; i++) g[i] = pwr(2, (ll)i * (i - 1) / 2);
+    for (int i = 1; i <= n; i++) {
+        c[i] = g[i];
+        ll sub = 0;
+        for (int k = 1; k < i; k++) {
+            ll res = (b[i-1][k-1] * c[k]) % MOD;
+            res = (res * g[i-k]) % MOD;
+            sub = (sub + res) % MOD;
+        }
+        c[i] = (c[i] - sub + MOD) % MOD;
+    }
+}
+
+void comp(int n, int k_max) {
+    dp[0][0] = 1;
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= k_max; j++) {
+            for (int s = 1; s <= i - j + 1; s++) {
+                ll res = (b[i-1][s-1] * c[s]) % MOD;
+                res = (res * dp[i-s][j-1]) % MOD;
+                dp[i][j] = (dp[i][j] + res) % MOD;
+            }
+        }
+    }
+}
+
+void clr(int n) {
+    for (int i = 0; i <= n; i++) {
+        g[i] = c[i] = 0;
+        for (int j = 0; j <= n; j++) {
+            b[i][j] = dp[i][j] = 0;
+        }
+    }
+}
+
+================================================================================
+                    PRUFER SEQUENCES & TREE ENUMERATION
+================================================================================
+
+[1. PRUFER SEQUENCE BASICS]
+- A Prfer sequence uniquely represents a labeled tree of N nodes using a 
+  sequence of length N-2.
+- Bijection: {Labeled Trees with N nodes} <-> {Sequences of length N-2 in [1, N]}.
+- Cayley's Formula: Total number of labeled trees = N^(N-2).
+
+[2. CONSTRUCTION & RECONSTRUCTION]
+- Tree to Sequence (O(N)): Repeatedly remove the leaf with the smallest label 
+  and append its neighbor's label to the sequence.
+- Sequence to Tree (O(N)): Maintain degrees of all nodes (deg = freq_in_seq + 1). 
+  Connect the first element of the sequence to the smallest label with deg=1.
+
+[3. THE DEGREE PROPERTY (MOST IMPORTANT)]
+- Node 'i' appears in the Prfer sequence exactly (deg(i) - 1) times.
+- Application: Count trees with fixed degrees d1, d2, ..., dN:
+  Formula: (N-2)! / [ (d1-1)! * (d2-1)! * ... * (dN-1)! ]
+  (This is the Multinomial Coefficient).
+
+[4. MATRIX TREE THEOREM (GENERAL GRAPHS)]
+To count the number of spanning trees in a general graph G:
+1. Construct the Laplacian Matrix L = D - A.
+   - D: Diagonal matrix where D[i][i] = degree of node i.
+   - A: Adjacency matrix where A[i][j] = number of edges between i and j.
+2. Delete any row 'r' and any column 'c' (usually r=c) to get matrix L'.
+3. Number of spanning trees = |det(L')|.
+4. Complexity: O(N^3) via Gaussian Elimination.
+
+[5. DIRECTED SPANNING TREES (ARBORESCENCES)]
+To count spanning trees rooted at 'R' in a directed graph:
+1. L = D_in - A. (D_in is the in-degree matrix).
+2. Spanning trees rooted at R (edges point toward R) = det of L with row/col R removed.
+3. If edges point AWAY from R, use D_out instead.
+
+[6. BEST'S THEOREM (EULERIAN CIRCUITS)]
+Number of Eulerian circuits in a directed graph G:
+- Formula: ec(G) = t_w(G) * Product_{v in V} (deg_out(v) - 1)!
+- t_w(G) is the number of arborescences rooted at any node w.
+
+[7. MATRIX TREE THEOREM WITH WEIGHTS]
+- To find the sum of products of edge weights for all spanning trees:
+  Set A[i][j] = sum of weights of edges between i and j.
+  Set D[i][i] = sum of weights of all edges incident to i.
+  Result = det(L' with row/col removed).
+
+[8. LGV LEMMA (NON-INTERSECTING PATHS)]
+Counting non-intersecting paths from A={a1..ak} to B={b1..bk} in a DAG:
+1. Create matrix M where M[i][j] = number of paths from ai to bj.
+2. Result = det(M).
+
+================================================================================\end{lstlisting}
+\textbf{Geo.cpp}\par
+\addcontentsline{toc}{section}{Geo.cpp}
+\begin{lstlisting}
+#include <bits/stdc++.h>
+#include <bits/extc++.h>
+using namespace std;
+ 
+#define rep(i, a, b) for(int i = a; i < (b); ++i)
+#define trav(a, x) for(auto& a : x)
+#define all(x) x.begin(), x.end()
+#define sz(x) (int)(x).size()
+typedef long long ll;
+typedef pair<int, int> pii;
+typedef pair<ll, ll> pll;
+typedef vector<int> vi;
+typedef vector<ll> vl;
+typedef long double ld;
+
+const ll nils = 1000000007;
+
+template <class T> int sgn(T x) { return (x > 0) - (x < 0); }
+template<class T>
+struct Point {
+  typedef Point P;
+  T x, y;
+  explicit Point(T x=0, T y=0) : x(x), y(y) {}
+  bool operator<(P p) const { return tie(x,y) < tie(p.x,p.y); }
+  bool operator==(P p) const { return tie(x,y)==tie(p.x,p.y); }
+  P operator+(P p) const { return P(x+p.x, y+p.y); }
+  P operator-(P p) const { return P(x-p.x, y-p.y); }
+  P operator*(T d) const { return P(x*d, y*d); }
+  P operator/(T d) const { return P(x/d, y/d); }
+  T dot(P p) const { return x*p.x + y*p.y; }
+  T cross(P p) const { return x*p.y - y*p.x; }
+  T cross(P a, P b) const { return (a-*this).cross(b-*this); }
+  T dist2() const { return x*x + y*y; }
+  double dist() const { return sqrt((double)dist2()); }
+  // angle to x-axis in interval [-pi, pi]
+  double angle() const { return atan2(y, x); }
+  P unit() const { return *this/dist(); } // makes dist()=1
+  P perp() const { return P(-y, x); } // rotates +90 degrees
+  P normal() const { return perp().unit(); }
+  // returns point rotated 'a' radians ccw around the origin
+  P rotate(double a) const {
+    return P(x*cos(a)-y*sin(a),x*sin(a)+y*cos(a)); }
+  friend ostream& operator<<(ostream& os, P p) {
+    return os << "(" << p.x << "," << p.y << ")"; }
+};
+
+struct Angle {
+  int x, y;
+  int t;
+  Angle(int x, int y, int t=0) : x(x), y(y), t(t) {}
+  Angle operator-(Angle b) const { return {x-b.x, y-b.y, t}; }
+  int half() const {
+    assert(x || y);
+    return y < 0 || (y == 0 && x < 0);
+  }
+  Angle t90() const { return {-y, x, t + (half() && x >= 0)}; }
+  Angle t180() const { return {-x, -y, t + half()}; }
+  Angle t360() const { return {x, y, t + 1}; }
+};
+bool operator<(Angle a, Angle b) {
+  // add a.dist2() and b.dist2() to also compare distances
+  return make_tuple(a.t, a.half(), a.y * (ll)b.x) <
+         make_tuple(b.t, b.half(), a.x * (ll)b.y);
+}
+
+template<class P> bool onSegment(P s, P e, P p) {
+  return p.cross(s, e) == 0 && (s - p).dot(e - p) <= 0;
+}
+
+template<class P> vector<P> segInter(P a, P b, P c, P d) {
+  auto oa = c.cross(d, a), ob = c.cross(d, b),
+       oc = a.cross(b, c), od = a.cross(b, d);
+  // Checks if intersection is single non-endpoint point.
+  if (sgn(oa) * sgn(ob) < 0 && sgn(oc) * sgn(od) < 0)
+    return {(a * ob - b * oa) / (ob - oa)};
+  set<P> s;
+  if (onSegment(c, d, a)) s.insert(a);
+  if (onSegment(c, d, b)) s.insert(b);
+  if (onSegment(a, b, c)) s.insert(c);
+  if (onSegment(a, b, d)) s.insert(d);
+  return {all(s)};
+}
+
+template<class T>
+T polygonArea2(vector<Point<T>>& v) {
+  T a = v.back().cross(v[0]);
+  rep(i,0,sz(v)-1) a += v[i].cross(v[i+1]);
+  return a;
+}
+
+vi num, st;
+vector<vector<pii>> ed;
+int Time;
+int comps = 0;
+int bridges = 0;
+int dfs(int at, int par) {
+  int me = num[at] = ++Time, top = me;
+  for (auto [y, e] : ed[at]) if (e != par) {
+    if (num[y]) {
+      top = min(top, num[y]);
+      if (num[y] < me)
+        st.push_back(e);
+    } else {
+      int si = sz(st);
+      int up = dfs(y, e);
+      top = min(top, up);
+      if (up == me) {
+        st.push_back(e);
+                comps++;
+        st.resize(si);
+      }
+      else if (up < me) st.push_back(e);
+      else {bridges++;}
+    }
+  }
+  return top;
+}
+
+void bicomps() {
+  num.assign(sz(ed), 0);
+  rep(i,0,sz(ed)) if (!num[i]) dfs(i, -1);
+}
+
+int n = 0;
+int m = 0;
+vector<vl> segments;
+map<ll,int> M;
+vector<Point<ll> > pts;
+vector<vi> C;
+vector<vi> taken;
+
+int geti(ll x, ll y){
+    ll h = x*nils + y;
+    if(M.find(h) != M.end())return M[h];
+    M[h] = n;
+    pts.push_back(Point<ll>(x, y));
+    n++;
+    vi temp;
+    C.push_back(temp);
+    taken.push_back(temp);
+    vector<pii> temp2;
+    ed.push_back(temp2);
+    return n-1;
+}
+int from;
+bool comp(int i, int j){
+    Point<ll> pi = pts[i]-pts[from];
+    Point<ll> pj = pts[j]-pts[from];
+    return Angle(pi.x, pi.y) < Angle(pj.x, pj.y);
+}
+
+map<ll,ll> I;
+
+int index(ll i, ll to){
+    ll h = i*nils+to;
+    assert(I.find(h) != I.end());
+    return I[h];
+}
+
+vl areas;
+
+ll get_area(int i, int j){
+    vector<Point<ll> > polygon;
+    int p = i;
+    int q = j;
+    while(1){
+        polygon.push_back(pts[i]);
+        taken[i][j] = 1;
+        int i2 = C[i][j];
+        int j2 = index(i,i2);
+        j2 = (j2+1)%sz(C[i2]);
+        i = i2;
+        j = j2;
+        if(i == p && j == q)break;
+    }
+
+    return polygonArea2(polygon);
+}
+
+int main() {
+    ios_base::sync_with_stdio(0);
+    cin.tie(0);
+    
+    cin >> m;
+
+    rep(c1,0,m){
+        ll x1,y1,x2,y2;
+        cin >> x1 >> y1 >> x2 >> y2;
+        segments.push_back({x1,y1,x2,y2});
+        int i = geti(x1,y1);
+        int j = geti(x2,y2);
+        assert(i != j);
+        C[i].push_back(j);
+        C[j].push_back(i);
+        ed[i].push_back({j, 2*c1});
+        ed[j].push_back({i, 2*c1+1});
+        taken[i].push_back(0);
+        taken[j].push_back(0);
+    }
+
+    bool planar = 1;
+
+    rep(c1,0,min(m,1000)){
+        rep(c2,c1+1,min(m,1000)){
+            Point<ll> p1 = Point<ll>(segments[c1][0], segments[c1][1]);
+            Point<ll> q1 = Point<ll>(segments[c1][2], segments[c1][3]);
+            Point<ll> p2 = Point<ll>(segments[c2][0], segments[c2][1]);
+            Point<ll> q2 = Point<ll>(segments[c2][2], segments[c2][3]);
+            vector<Point<ll>> inter = segInter(p1,q1,p2,q2);
+            if(sz(inter) == 0)continue;
+            if(sz(inter) > 1){
+                planar = 0;
+                continue;
+            }
+            if(!(inter[0] == p1 || inter[0] == q1)){
+                planar = 0;
+            }
+        }
+    }
+    assert(planar);
+    bicomps();
+    //assert(comps == 1);
+    assert(bridges == 0);
+
+    rep(c1,0,n){
+        from = c1;
+        sort(all(C[c1]), comp);
+        
+        rep(c2,0,sz(C[c1])){
+            ll from2 = C[c1][c2];
+            ll h = from2*nils+ll(c1);
+            I[h] = c2;
+        }
+    }
+
+    rep(c1,0,n){
+        rep(c2,0,sz(C[c1])){
+            if(!taken[c1][c2]){
+                areas.push_back(abs(get_area(c1, c2)));
+            }
+        }
+    }
+    sort(all(areas));
+    double ans = 0.0;
+
+    rep(c1,0,sz(areas)-1){
+        ans += areas[c1]*areas[c1];
+    }
+
+    cout << setprecision(18) << fixed << ans / 4.0 << "\n";
+
+    return 0;
+}\end{lstlisting}
+\textbf{Imp.cpp}\par
+\addcontentsline{toc}{section}{Imp.cpp}
+\begin{lstlisting}
+#include <cstdio>
+#include <iostream>
+#include <string>
+#include <vector>
+#include <sstream>
+
+using namespace std;
+
+int main() {
+    // --- 1. scanf & printf ---
+    int i; long long ll; char c; char s[100]; double d;
+    // Aggregated Input: Int, LongLong, Char, String, Double
+    scanf("%d %lld %c %s %lf", &i, &ll, &c, s, &d);
+    // Formatted Output
+    printf("%.4lf\n", d);      // Precision (3.1416)
+    printf("%05d\n", i);       // Zero padding (00042)
+    printf("%-5d|\n", i);      // Left align (42   |)
+    // --- 2. Input Until EOF (Two Methods) ---
+    int n;
+    while (cin >> n) {}
+    // Method B: Using scanf
+    while (scanf("%d", &n) != EOF) {}
+    // --- 3. String Parsing ---
+    // Get full line (including spaces)
+    string line;
+    getline(cin, line); 
+    // Split string (Tokenize)
+    stringstream ss(line);
+    string word;
+    while (ss >> word) {// 'word' is the next token}
+    // Trim (Manually removing whitespace)
+    const string WS = " \n\r\t\f\v";
+    size_t start = line.find_first_not_of(WS);
+    line = (start == string::npos) ? "" : line.substr(start); // Left Trim
+    size_t end = line.find_last_not_of(WS);
+    line = (end == string::npos) ? "" : line.substr(0, end + 1); // Right Trim
+    return 0;
+}
+\end{lstlisting}
+\textbf{MO's algo.cpp}\par
+\addcontentsline{toc}{section}{MO's algo.cpp}
+\begin{lstlisting}
+bool cmp(Query A, Query B)
+{
+  if (A.l / S = B.l / S) return A.l / S < B.l / S;
+  return A.r > B.r
+}
+\end{lstlisting}
+\textbf{SOS.cpp}\par
+\addcontentsline{toc}{section}{SOS.cpp}
+\begin{lstlisting}
+// iterate over all the masks
+for (int mask = 0; mask < (1<<n); mask++){
+	F[mask] = A[0];
+    // iterate over all the subsets of the mask
+    for(int i = mask; i > 0; i = (i-1) & mask){
+    	F[mask] += A[i];
+    }
+\end{lstlisting}
+\textbf{STL.cpp}\par
+\addcontentsline{toc}{section}{STL.cpp}
+\begin{lstlisting}
+Bitset:
+bitset<4> b3{"0011"};
+b3.set(position_t(1), true);
+b3[2] = true;
+
+Custom Sorted Set:
+struct AbsoluteValueComparator { 
+    bool operator()(int a, int b) const
+    { 
+        return abs(a) < abs(b); 
+    } 
+};
+set<int, AbsoluteValueComparator> mySet; 
+
+lower_bound on vector:
+ll pos = lower_bound(Rs.begin() , Rs.end() , value) - Rs.begin() ; 
+
+Compress:
+sort(all(v))
+v.erase(unique(all(v)) , v.end())
+
+#include <bits/stdc++.h>
+#include <ext/pb_ds/assoc_container.hpp>
+#include <ext/pb_ds/tree_policy.hpp>
+ 
+using namespace __gnu_pbds;
+typedef cc_hash_table<ll, ll, hash<ll>> ht;
+
+
+#include <ext/pb_ds/assoc_container.hpp>
+#include <ext/pb_ds/tree_policy.hpp>
+ 
+using namespace __gnu_pbds;
+typedef cc_hash_table<
+    ll, ll, hash<ll>, equal_to<ll>, direct_mask_range_hashing<ll>,
+    hash_standard_resize_policy<hash_exponential_size_policy<>, hash_load_check_resize_trigger<true>, true>>
+    ht;
+ 
+\end{lstlisting}
+\textbf{SuffixArray.cpp}\par
+\addcontentsline{toc}{section}{SuffixArray.cpp}
+\begin{lstlisting}
+ll n , p[maxn] , h[lg][maxn] , sa[maxn] , lcp[maxn] , mark[maxn] , ps[maxn] , l[maxn] , r[maxn] , cp , ans ; 
+string s , t ; 
+stack<int> st ; 
+bool cmp(int i , int j){
+	if(h[cp-1][i] < h[cp-1][j]) return true; 
+	if(h[cp-1][i] > h[cp-1][j]) return false ; 
+	if(i + (1 << (cp-1)) > n + 1 || j + (1 << (cp-1)) > n + 1) return i < j ;  
+	return h[cp-1][i + (1 << (cp-1))] < h[cp-1][j + (1 << (cp-1))] ; 
+}
+void SA(){
+	for(int i = 1 ; i <= n ; i ++ ) p[i] = i , h[0][i] = s[i]; 
+	for(cp = 1 ; cp < lg ; cp++ ){
+		sort(p +1 , p + n + 1 , cmp) ; 
+		h[cp][p[1]] =1 ; 
+		for(int i = 2 ; i <= n ; i ++ ) h[cp][p[i]] = h[cp][p[i-1]] + cmp(p[i-1] , p[i]) ; 
+	}
+}
+void Lcp(){
+	for(int i = 1 , k = 0 ; i <= n ; i ++ ){
+		if(sa[i] == n) continue ; 
+		for(int j = p[sa[i] + 1] ; k <= n && s[i+k] == s[j+k] ; ) k++ ; 
+		lcp[sa[i]] = k ; 
+		if(k) k -- ; 
+	}
+}
+
+=== SUFFIX ARRAY APPLICATIONS ===
+
+[APPLICATION 1: DISTINCT SUBSTRINGS]
+Total substrings is N*(N+1)/2. Each LCP[i] represents a prefix that was already counted in the previous suffix in sorted order.
+Formula: Ans = [N*(N+1)/2] - sum(LCP[i] for i from 1 to N-1)
+
+[APPLICATION 2: LONGEST COMMON SUBSTRING (LCS) OF TWO STRINGS]
+Concatenate S and T with a unique separator: S + '#' + T. Build SA and LCP.
+The LCS is the maximum LCP[i] such that sa[i] and sa[i+1] belong to different strings.
+- S: indices [1, |S|]
+- T: indices [|S|+2, |S|+|T|+1]
+
+[APPLICATION 3: STRING MATCHING / RANGE OF OCCURRENCES]
+Since suffixes are sorted, all occurrences of a pattern P appear as a contiguous range [L, R] in the SA. 
+Use binary search twice to find the first and last suffix starting with P.
+
+[SOLVING STRATEGY]
+- For #2 (LCS), check if (sa[i] <= n1 && sa[i+1] > n1+1) or vice versa.
+- For "Longest Repeated Substring", it is simply the max value in the LCP array.
+- For "K-th Lexicographical Substring", iterate through SA; suffix sa[i] contributes (n - sa[i] + 1 - LCP[i-1]) new substrings.
+
+[CODE: APPLICATIONS]
+// 1. Distinct Substrings
+ll count_distinct(int n, ll lcp[]) {
+    ll res = (ll)n * (n + 1) / 2;
+    for (int i = 1; i < n; i++) res -= lcp[i];
+    return res;
+}
+
+// 2. Longest Common Substring (LCS)
+// S = S1 + '#' + S2; n1 = S1.size();
+int longest_common(int n, int n1, ll sa[], ll lcp[]) {
+    int mx = 0;
+    for (int i = 1; i < n; i++) {
+        bool in1 = (sa[i] <= n1), next_in2 = (sa[i+1] > n1 + 1);
+        bool in2 = (sa[i] > n1 + 1), next_in1 = (sa[i+1] <= n1);
+        if ((in1 && next_in2) || (in2 && next_in1)) {
+            mx = max(mx, (int)lcp[i]);
+        }
+    }
+    return mx;
+}
+
+// 3. Pattern Matching (Find Range [L, R])
+pair<int, int> find_pattern(string &p, string &s, int n, ll sa[]) {
+    int m = p.size();
+    int L = 1, R = n, first = -1, last = -1;
+    // Lower bound
+    while (L <= R) {
+        int mid = (L + R) / 2;
+        if (s.substr(sa[mid], m) >= p) {
+            first = mid; R = mid - 1;
+        } else L = mid + 1;
+    }
+    // Upper bound
+    L = 1, R = n;
+    while (L <= R) {
+        int mid = (L + R) / 2;
+        if (s.substr(sa[mid], m) <= p) {
+            last = mid; L = mid + 1;
+        } else R = mid - 1;
+    }
+    if (first != -1 && s.substr(sa[first], m) != p) return {-1, -1};
+    return {first, last};
+}
+
+// 4. Most Frequent Substring of length K
+// Use a sliding window or frequency map on the SA range where LCP >= K.
+
+=== LCS OF K STRINGS (SA + SLIDING WINDOW) ===
+
+[EXPLANATION]
+1. Concatenate all K strings using unique separators: S1 + #1 + S2 + #2 + ... + SK.
+2. Build the Suffix Array (SA) and LCP array for the combined string.
+3. Use a sliding window [L, R] on the SA that contains at least one suffix from each of the K original strings.
+4. For each such window, the common prefix length is min(LCP[L...R-1]). 
+5. The global maximum of these minimums is the LCS.
+
+[USE CASES]
+- Finding the longest substring present in all K strings.
+- Finding the longest substring present in at least M out of K strings (variation of the window).
+
+[SOLVING STRATEGY]
+1. Assign an ID to each character in the concatenated string to identify which original string it belongs to.
+2. Use a frequency array and a 'count' variable to track how many unique strings are in the current window [L, R].
+3. Use a Deque (monotonic queue) to find the minimum LCP in the window [L, R] in O(1) amortized.
+4. Total Complexity: O(N log N) for SA + O(N) for sliding window.
+
+[CODE]
+const int N = 1e6 + 5;
+int id[N], cnt[N], unique_strings;
+int q[N], head, tail; // Monotonic queue for range min LCP
+
+// n: total length, k: number of strings
+int solve_lcs(int n, int k, int sa[], int lcp[]) {
+    int L = 1, total_found = 0, mx = 0;
+    head = 0; tail = 0;
+    
+    for (int R = 1; R <= n; R++) {
+        // Add sa[R] to window
+        if (id[sa[R]] != 0) { // Not a separator
+            if (cnt[id[sa[R]]] == 0) total_found++;
+            cnt[id[sa[R]]]++;
+        }
+        
+        // Maintain monotonic queue for LCP min in [L, R-1]
+        if (R > 1) {
+            while (head < tail && lcp[q[tail - 1]] >= lcp[R - 1]) tail--;
+            q[tail++] = R - 1;
+        }
+
+        // Shrink window
+        while (total_found == k) {
+            // Update answer: min LCP in [L, R-1]
+            if (head < tail) mx = max(mx, lcp[q[head]]);
+            
+            int left_id = id[sa[L]];
+            if (left_id != 0) {
+                cnt[left_id]--;
+                if (cnt[left_id] == 0) total_found--;
+            }
+            L++;
+            while (head < tail && q[head] < L) head++;
+        }
+    }
+    return mx;
+}
+
+void clr(int n) {
+    for (int i = 0; i <= n; i++) id[i] = cnt[i] = 0;
+}\end{lstlisting}
+\textbf{ahoo.cpp}\par
+\addcontentsline{toc}{section}{ahoo.cpp}
+\begin{lstlisting}
+//Aho 
+void AddTrie(){
+    int v=0;
+    for (char ch:S){
+        if (!C[v][ch-'a']) C[v][ch-'a']=++ts;
+        v=C[v][ch-'a'];
+    }
+    ted[v]++;
+}
+void BuildAho(){
+    for (int i=0; i<SGM; i++) if (C[0][i]) Q[R++]=C[0][i];
+    while (L<R){
+        int v=Q[L++];
+        ted[v]++;
+        for (int i=0; i<SGM; i++){
+            if (!C[v][i]) C[v][i]=C[F[v]][i];
+            else{
+                F[C[v][i]]=C[F[v]][i];
+                Q[R++]=C[v][i];
+            }
+        }
+    }
+}//
+for(int i = 1 ; i <= ts  ; i++ ) adj[f[i]].pb(i) ;
+=== AHO-CORASICK APPLICATIONS ===
+
+[APPLICATION 1: PATTERN COUNTING (TEXT SEARCH)]
+To count how many times each pattern appears in a text T:
+1. Traverse the DFA with T, marking each node 'v' visited: `cnt[v]++`.
+2. After processing T, propagate counts up the Failure Tree (from leaves to root).
+3. The total occurrences for a pattern ending at node 'u' is the sum of `cnt` in its subtree in the Failure Tree.
+
+[APPLICATION 2: STRING DP (LEXICOGRAPHICAL/COUNTING)]
+"Count strings of length L that do not contain any of the patterns."
+- dp[i][u]: number of strings of length 'i' ending at Aho node 'u'.
+- For each node 'u' and char 'c', if `!has_pattern(C[u][c])`, then `dp[i+1][C[u][c]] += dp[i][u]`.
+- `has_pattern(v)` is true if `ted[v] > 0` or `has_pattern(F[v])` is true.
+
+[APPLICATION 3: FINDING THE SHORTEST STRING CONTAINING ALL PATTERNS]
+- Use BFS on the state (Aho_node, mask_of_patterns_found).
+- `(v, mask) -> (C[v][i], mask | pattern_at[C[v][i]])`.
+
+[SOLVING STRATEGY]
+- Failure Tree: A node 'u' is a suffix of all nodes in its subtree in the Failure Tree.
+- If you need to check if a node 'v' "contains" any pattern, precalculate `bad[v] = ted[v] | bad[F[v]]` during the BFS `BuildAho`.
+- For multiple queries on a fixed set of patterns, use the Failure Tree + DFS order (tin/tout) + Fenwick tree to count occurrences of patterns in a text online.
+
+[CODE: APPLICATIONS]
+// 1. Counting occurrences in Text T
+void count_occ(string &t) {
+    int v = 0;
+    for (char c : t) {
+        v = C[v][c - 'a'];
+        occ[v]++;
+    }
+    // Propagate up failure tree (reverse BFS order)
+    for (int i = R - 1; i >= 0; i--) {
+        int u = Q[i];
+        occ[F[u]] += occ[u];
+    }
+}
+
+// 2. String DP: Count strings of len L with NO patterns
+ll dp[105][N]; // N is max nodes
+ll solve_dp(int L) {
+    // Precompute bad nodes
+    for (int i = 0; i < R; i++) {
+        int u = Q[i];
+        bad[u] |= bad[F[u]];
+    }
+    dp[0][0] = 1;
+    for (int i = 0; i < L; i++) {
+        for (int v = 0; v <= ts; v++) {
+            if (bad[v]) continue;
+            for (int c = 0; c < 26; c++) {
+                int next_v = C[v][c];
+                if (!bad[next_v]) 
+                    dp[i+1][next_v] = (dp[i+1][next_v] + dp[i][v]) % MOD;
+            }
+        }
+    }
+    ll total = 0;
+    for (int v = 0; v <= ts; v++) total = (total + dp[L][v]) % MOD;
+    return total;
+}
+
+// 3. Failure Tree Adjacency List (already in your snippet)
+// void build_tree() {
+//     for (int i = 1; i <= ts; i++) adj[F[i]].push_back(i);
+// }\end{lstlisting}
+\textbf{bigint.cpp}\par
+\addcontentsline{toc}{section}{bigint.cpp}
+\begin{lstlisting}
+[1. MODINT (MODULAR INTEGER)]
+- Goal: Automatic modulo operations, prevention of negative results, and code clarity.
+- Division: a / b  a * b^(MOD-2) (mod MOD) [Fermat's Little Theorem, MOD must be prime].
+
+template<int MOD> struct ModInt {
+    int v;
+    ModInt(long long _v = 0) { v = (_v % MOD + MOD) % MOD; }
+    ModInt operator+(const ModInt& o) const { return ModInt(v + o.v); }
+    ModInt operator-(const ModInt& o) const { return ModInt(v - o.v); }
+    ModInt operator*(const ModInt& o) const { return ModInt(1LL * v * o.v); }
+    ModInt pow(long long b) const {
+        ModInt res(1), a = *this;
+        for (; b; b >>= 1, a = a * a) if (b & 1) res = res * a;
+        return res;
+    }
+    ModInt inv() const { return pow(MOD - 2); }
+    ModInt operator/(const ModInt& o) const { return *this * o.inv(); }
+    bool operator==(const ModInt& o) const { return v == o.v; }
+};
+using mint = ModInt<998244353>;
+
+[2. BIGINT (BASE 10^9)]
+- Goal: Handle numbers exceeding 128-bit limits. 
+- Strategy: Store digits in groups of 10^9. This allows multiplication of 
+  individual components to stay within 'long long' (10^18).
+
+struct BigInt {
+    static const int BASE = 1e9;
+    vector<int> d;
+    BigInt(long long v = 0) {
+        if (v == 0) d.push_back(0);
+        while (v > 0) { d.push_back(v % BASE); v /= BASE; }
+    }
+    void trim() { while (d.size() > 1 && d.back() == 0) d.pop_back(); }
+    bool operator<(const BigInt& o) const {
+        if (d.size() != o.d.size()) return d.size() < o.d.size();
+        for (int i = d.size() - 1; i >= 0; i--)
+            if (d[i] != o.d[i]) return d[i] < o.d[i];
+        return false;
+    }
+    BigInt operator+(const BigInt& o) const {
+        BigInt res = *this; int c = 0;
+        for (int i = 0; i < max(res.d.size(), o.d.size()) || c; i++) {
+            if (i == res.d.size()) res.d.push_back(0);
+            res.d[i] += c + (i < o.d.size() ? o.d[i] : 0);
+            c = res.d[i] >= BASE; if (c) res.d[i] -= BASE;
+        }
+        return res;
+    }
+    BigInt operator*(const BigInt& o) const {
+        BigInt res; res.d.resize(d.size() + o.d.size(), 0);
+        for (int i = 0; i < d.size(); i++) {
+            long long c = 0;
+            for (int j = 0; j < o.d.size() || c; j++) {
+                long long cur = res.d[i+j] + d[i] * 1LL * (j<o.d.size()?o.d[j]:0) + c;
+                res.d[i + j] = cur % BASE; c = cur / BASE;
+            }
+        }
+        res.trim(); return res;
+    }
+    void print() {
+        if (d.empty()) { printf("0\n"); return; }
+        printf("%d", d.back());
+        for (int i = d.size() - 2; i >= 0; i--) printf("%09d", d[i]);
+        printf("\n");
+    }
+};
+
+[3. PRO TIPS]
+- Printing: Always use "%09d" for inner digits of BigInt to preserve leading zeros.
+- Multiplication: For BigInts with >10,000 digits, use NTT for O(N log N).
+- GCD/Mod: For BigInt modulo small int, use: res = (res * BASE + d[i]) % m.
+- __int128: Use it as a middle ground for intermediate steps that exceed 10^18.
+================================================================================\end{lstlisting}
+\textbf{bulldozer.cpp}\par
+\addcontentsline{toc}{section}{bulldozer.cpp}
+\begin{lstlisting}
+#include <bits/stdc++.h>
+using namespace std;
+
+typedef long long ll;
+
+struct Pt {
+    ll x, y;
+    int id;
+};
+
+struct Slope {
+    int i, j;
+    ll dx, dy;
+    // Cross product to compare slopes without floating point
+    bool operator<(const Slope& o) const {
+        ll val = dy * o.dx - o.dy * dx;
+        if (val != 0) return val < 0;
+        return make_pair(i, j) < make_pair(o.i, o.j);
+    }
+};
+
+// Returns 2 * Area
+ll area2(Pt a, Pt b, Pt c) {
+    return abs(a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
+}
+
+int main() {
+    int n; cin >> n;
+    vector<Pt> p(n);
+    vector<int> pos(n); // pos[id] = current index in sorted array
+
+    for (int i = 0; i < n; i++) {
+        cin >> p[i].x >> p[i].y;
+        p[i].id = i;
+    }
+
+    // 1. Initial Sort (Projection on a vertical-ish line)
+    sort(p.begin(), p.end(), [](Pt a, Pt b) {
+        if (a.x != b.x) return a.x < b.x;
+        return a.y < b.y;
+    });
+    for (int i = 0; i < n; i++) pos[p[i].id] = i;
+
+    // 2. Generate all pairs (slopes)
+    vector<Slope> s;
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
+            ll dx = p[j].x - p[i].x;
+            ll dy = p[j].y - p[i].y;
+            if (dx < 0 || (dx == 0 && dy < 0)) { dx = -dx; dy = -dy; }
+            s.push_back({p[i].id, p[j].id, dx, dy});
+        }
+    }
+
+    // 3. Sort slopes by angle
+    sort(s.begin(), s.end());
+
+    ll min_area2 = LLONG_MAX;
+
+    // 4. Sweep through slopes
+    for (int i = 0; i < s.size(); ) {
+        int j = i;
+        // Process all identical slopes as a block (collinear points)
+        while (j < s.size() && !(s[i] < s[j]) && !(s[j] < s[i])) {
+            int u = s[j].i, v = s[j].j;
+            int l = pos[u], r = pos[v];
+            if (l > r) swap(l, r);
+
+            // The points forming the smallest triangle with (u, v) 
+            // are at l-1 or r+1 in the current sorted p array
+            if (l > 0) min_area2 = min(min_area2, area2(p[l], p[r], p[l-1]));
+            if (r < n - 1) min_area2 = min(min_area2, area2(p[l], p[r], p[r+1]));
+            j++;
+        }
+
+        // Swap the points to reflect the new order after the slope change
+        for (int k = i; k < j; k++) {
+            int u = s[k].i, v = s[k].j;
+            int l = pos[u], r = pos[v];
+            swap(p[l], p[r]);
+            swap(pos[p[l].id], pos[p[r].id]);
+        }
+        i = j;
+    }
+
+    cout << fixed << setprecision(1) << min_area2 / 2.0 << endl;
+    return 0;
+}\end{lstlisting}
+\textbf{burnside.cpp}\par
+\addcontentsline{toc}{section}{burnside.cpp}
+\begin{lstlisting}
+=== BURNSIDE'S LEMMA & POLYA ENUMERATION ===
+[EXPLANATION]
+Burnside's Lemma counts distinct objects under a symmetry group G. The number of orbits (distinct colorings) is the average number of fixed points: 
+|Orbits| = (1/|G|) * sum_{g in G} (fixed_points(g)).
+Plya Enumeration Theorem (PET) states that for colorings with 'm' colors, fixed_points(g) = m^c(g), where c(g) is the number of disjoint cycles in the permutation g.
+[USE CASES]
+- Counting distinct necklaces/bracelets (rotations/reflections).
+- Counting distinct colorings of a cube, grid, or graph under symmetry.
+- Any "number of ways to color X such that rotations/flips are the same" problem.
+[SOLVING STRATEGY]
+1. Identify the size of the symmetry group |G|.
+2. For each symmetry g, determine the number of cycles c(g) it induces on the elements.
+3. For rotation by k in a set of N elements: c(g) = gcd(k, N).
+4. For reflections in a regular N-gon:
+   - N is odd: N axes through a vertex and midpoint of opposite edge, each has (N+1)/2 cycles.
+   - N is even: N/2 axes through opposite vertices (N/2 + 1 cycles) and N/2 axes through midpoints (N/2 cycles).
+5. Result = (sum(m^c(g)) * inv(|G|)) % MOD.\end{lstlisting}
+\textbf{catalan.cpp}\par
+\addcontentsline{toc}{section}{catalan.cpp}
+\begin{lstlisting}
+The Catalan number 
+$C_n$ is the solution for
+
+Number of correct bracket sequence consisting of 
+$n$ opening and 
+$n$ closing brackets.
+The number of rooted full binary trees with 
+$n + 1$ leaves (vertices are not numbered). A rooted binary tree is full if every vertex has either two children or no children.
+The number of ways to completely parenthesize 
+$n + 1$ factors.
+The number of triangulations of a convex polygon with 
+$n + 2$ sides (i.e. the number of partitions of polygon into disjoint triangles by using the diagonals).
+The number of ways to connect the 
+$2n$ points on a circle to form 
+$n$ disjoint chords.
+The number of non-isomorphic full binary trees with 
+$n$ internal nodes (i.e. nodes having at least one son).
+The number of monotonic lattice paths from point 
+$(0, 0)$ to point 
+$(n, n)$ in a square lattice of size 
+$n \times n$, which do not pass above the main diagonal (i.e. connecting 
+$(0, 0)$ to 
+$(n, n)$).
+Number of permutations of length 
+$n$ that can be stack sorted (i.e. it can be shown that the rearrangement is stack sorted if and only if there is no such index 
+$i < j < k$, such that 
+$a_k < a_i < a_j$ ).
+The number of non-crossing partitions of a set of 
+$n$ elements.
+The number of ways to cover the ladder 
+$1 \ldots n$ using 
+$n$ rectangles (The ladder consists of 
+$n$ columns, where 
+$i^{th}$ column has a height 
+$i$). 
+
+Cn = 1/n+1 C(n , 2n) = C(n , 2n) - C(n-1 , 2n)\end{lstlisting}
+\textbf{centroid.cpp}\par
+\addcontentsline{toc}{section}{centroid.cpp}
+\begin{lstlisting}
+void plant(int v , int p = -1)
+{
+  	sz[v] = 1;
+  	for(auto u : adj[v])
+      	if(u != p && !hide[u])
+        {
+          	plant(u , v);
+          	sz[v] += sz[u];
+        }
+}//
+int find_centroid(int v , int n , int p = -1)
+{
+    bool found = 1;
+  	while(found)
+    {
+      	found = 0;
+       	for(auto u : adj[v])
+      		if(u != p && !hide[u] && sz[u] * 2 > n)
+            {
+              	found = 1;
+              	p = v;
+              	v = u;
+              	break;
+            }
+    }
+  	return v;
+}
+void solve(int v , int h = 0)
+{
+	plant(v);
+	v = find_centroid(v , sz[v]);
+  	cout<<v <<"  level " << h << endl ; 
+  	hide[v] = 1;	
+  	for(auto u : adj[cent])
+      	if(!hide[u])
+          	solve(u , h + 1);
+}
+\end{lstlisting}
+\textbf{convexhull.cpp}\par
+\addcontentsline{toc}{section}{convexhull.cpp}
+\begin{lstlisting}
+// Salam
+struct pt {
+    double x, y;
+    bool typ;
+    bool operator == (pt const& t) const {
+        return x == t.x && y == t.y;
+    }
+};
+
+int orientation(pt a, pt b, pt c) {
+    double v = a.x*(b.y-c.y)+b.x*(c.y-a.y)+c.x*(a.y-b.y);
+    if (v < 0) return -1; // clockwise
+    if (v > 0) return +1; // counter-clockwise
+    return 0;
+}
+
+bool cw(pt a, pt b, pt c, bool include_collinear) {
+    int o = orientation(a, b, c);
+    return o < 0 || (include_collinear && o == 0);
+}
+bool collinear(pt a, pt b, pt c) { return orientation(a, b, c) == 0; }
+
+void convex_hull(vector<pt>& a, bool include_collinear = false) {
+    pt p0 = *min_element(a.begin(), a.end(), [](pt a, pt b) {
+        return make_pair(a.y, a.x) < make_pair(b.y, b.x);
+    });
+    sort(a.begin(), a.end(), [&p0](const pt& a, const pt& b) {
+        int o = orientation(p0, a, b);
+        if (o == 0)
+            return (p0.x-a.x)*(p0.x-a.x) + (p0.y-a.y)*(p0.y-a.y)
+                < (p0.x-b.x)*(p0.x-b.x) + (p0.y-b.y)*(p0.y-b.y);
+        return o < 0;
+    });
+    if (include_collinear) {
+        int i = (int)a.size()-1;
+        while (i >= 0 && collinear(p0, a[i], a.back())) i--;
+        reverse(a.begin()+i+1, a.end());
+    }
+
+    vector<pt> st;
+    for (int i = 0; i < (int)a.size(); i++) {
+        while (st.size() > 1 && !cw(st[st.size()-2], st.back(), a[i], include_collinear))
+            st.pop_back();
+        st.push_back(a[i]);
+    }
+
+    if (include_collinear == false && st.size() == 2 && st[0] == st[1])
+        st.pop_back();
+
+    a = st;
+}
+\end{lstlisting}
+\textbf{cpp.cpp}\par
+\addcontentsline{toc}{section}{cpp.cpp}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+
+const int N = 3e5 + 9;
+#define x first
+#define y second
+long long dist2(pair<int, int> a, pair<int, int> b) {
+	return 1LL * (a.x - b.x) * (a.x - b.x) + 1LL * (a.y - b.y) * (a.y - b.y);
+}
+pair<int, int> closest_pair(vector<pair<int, int>> a) {
+	int n = a.size();
+	assert(n >= 2);
+	vector<pair<pair<int, int>, int>> p(n);
+	for (int i = 0; i < n; i++) p[i] = {a[i], i};
+	sort(p.begin(), p.end());
+	int l = 0, r = 2;
+	long long ans = dist2(p[0].x, p[1].x);
+	pair<int, int> ret = {p[0].y, p[1].y};
+	while (r < n) {
+		while (l < r && 1LL * (p[r].x.x - p[l].x.x) * (p[r].x.x - p[l].x.x) >= ans) l++;
+		for (int i = l; i < r; i++) {
+			long long nw = dist2(p[i].x, p[r].x);
+			if (nw < ans) {
+				ans = nw;
+				ret = {p[i].y, p[r].y};
+			}
+		}
+		r++;
+	}
+	return ret;
+}
+int32_t main() {
+	ios_base::sync_with_stdio(0);
+	cin.tie(0);
+	int n; cin >> n;
+	vector<pair<int, int>> p(n);
+	for (int i = 0; i < n; i++) cin >> p[i].x >> p[i].y;
+	pair<int, int> z = closest_pair(p);
+	if (z.x > z.y) swap(z.x, z.y);
+	cout << z.x << ' ' << z.y << ' ' << fixed << setprecision(6) << sqrtl(dist2(p[z.x], p[z.y])) << '\n';
+  return 0;
+}\end{lstlisting}
+\textbf{debug.cpp}\par
+\addcontentsline{toc}{section}{debug.cpp}
+\begin{lstlisting}
+#include <bits/stdc++.h>
+using namespace std;
+
+mt19937 rng(chrono::steady_clock::now().time_since_epoch().count());
+int rnd(int l, int r) { return uniform_int_distribution<int>(l, r)(rng); }
+
+int main() {
+    // Example: Generate a random tree with N nodes
+    int n = rnd(2, 10); // Small N to make manual debugging easier
+    printf("%d\n", n);
+    for (int i = 2; i <= n; i++) {
+        printf("%d %d\n", rnd(1, i - 1), i);
+    }
+}
+
+# Compile everything
+g++ -O3 sol.cpp -o sol
+g++ -O3 ref.cpp -o ref
+g++ -O3 gen.cpp -o gen
+
+for ((i = 1; ; ++i)); do
+    ./gen > in
+    ./sol < in > out_sol
+    ./ref < in > out_ref
+    
+    if diff -Z out_sol out_ref > /dev/null; then
+        echo "Passed Test $i"
+    else
+        echo "FAILED Test $i!"
+        echo "Input:"
+        cat in
+        echo "Your Output:"
+        cat out_sol
+        echo "Correct Output:"
+        cat out_ref
+        break
+    fi
+done
+\end{lstlisting}
+\textbf{del.cpp}\par
+\addcontentsline{toc}{section}{del.cpp}
+\begin{lstlisting}
+#include <bits/stdc++.h>
+using namespace std;
+
+typedef long double ld;
+const ld EPS = 1e-9;
+
+struct Pt { ld x, y; int id; };
+struct Edge { int u, v; bool operator==(const Edge& o) const { return (u==o.u && v==o.v) || (u==o.v && v==o.u); }};
+struct Tri { int p[3]; Pt c; ld r2; bool active; };
+
+ld d2(Pt a, Pt b) { return (a.x - b.x)*(a.x - b.x) + (a.y - b.y)*(a.y - b.y); }
+
+// Calculate circumcenter and radius squared
+void get_c(Tri& t, Pt a, Pt b, Pt c) {
+    ld d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
+    t.c.x = ((a.x*a.x + a.y*a.y)*(b.y - c.y) + (b.x*b.x + b.y*b.y)*(c.y - a.y) + (c.x*c.x + c.y*c.y)*(a.y - b.y)) / d;
+    t.c.y = ((a.x*a.x + a.y*a.y)*(c.x - b.x) + (b.x*b.x + b.y*b.y)*(a.x - c.x) + (c.x*c.x + c.y*c.y)*(b.x - a.x)) / d;
+    t.r2 = d2(t.c, a);
+}
+
+bool in_circ(Tri t, Pt p) { return d2(t.c, p) < t.r2 - EPS; }
+
+vector<Tri> triangulate(vector<Pt>& points) {
+    int n = points.size();
+    ld mx = -1e18, my = -1e18, mix = 1e18, miy = 1e18;
+    for(auto& p : points) mx = max(mx, p.x), my = max(my, p.y), mix = min(mix, p.x), miy = min(miy, p.y);
+    ld dx = mx - mix, dy = my - miy, dmax = max(dx, dy), midx = (mix + mx) / 2, midy = (miy + my) / 2;
+    
+    // Super-triangle
+    Pt p1 = {midx - 20 * dmax, midy - dmax, n}, p2 = {midx, midy + 20 * dmax, n + 1}, p3 = {midx + 20 * dmax, midy - dmax, n + 2};
+    points.push_back(p1); points.push_back(p2); points.push_back(p3);
+
+    vector<Tri> tris;
+    Tri st = {{n, n + 1, n + 2}, {}, 0, true}; get_c(st, p1, p2, p3);
+    tris.push_back(st);
+
+    for (int i = 0; i < n; i++) {
+        vector<Edge> polygon;
+        for (auto& t : tris) {
+            if (t.active && in_circ(t, points[i])) {
+                t.active = false;
+                polygon.push_back({t.p[0], t.p[1]});
+                polygon.push_back({t.p[1], t.p[2]});
+                polygon.push_back({t.p[2], t.p[0]});
+            }
+        }
+        vector<Edge> boundary;
+        for(int j=0; j<polygon.size(); j++) {
+            bool shared = false;
+            for(int k=0; k<polygon.size(); k++) if(j!=k && polygon[j] == polygon[k]) { shared = true; break; }
+            if(!shared) boundary.push_back(polygon[j]);
+        }
+        for (auto& e : boundary) {
+            Tri nt = {{e.u, e.v, i}, {}, 0, true};
+            get_c(nt, points[e.u], points[e.v], points[i]);
+            tris.push_back(nt);
+        }
+    }
+    vector<Tri> res;
+    for(auto& t : tris) if(t.active && t.p[0]<n && t.p[1]<n && t.p[2]<n) res.push_back(t);
+    return res;
+}
+
+
+
+
+#########################
+
+
+#include <bits/stdc++.h>
+using namespace std;
+
+typedef long double ld;
+const ld EPS = 1e-9;
+
+struct Pt { ld x, y; int id; };
+struct Edge { int u, v; bool operator==(const Edge& o) const { return (u==o.u && v==o.v) || (u==o.v && v==o.u); }};
+struct Tri { int p[3]; Pt c; ld r2; bool active; };
+
+ld d2(Pt a, Pt b) { return (a.x - b.x)*(a.x - b.x) + (a.y - b.y)*(a.y - b.y); }
+
+// Calculate circumcenter and radius squared
+void get_c(Tri& t, Pt a, Pt b, Pt c) {
+    ld d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
+    t.c.x = ((a.x*a.x + a.y*a.y)*(b.y - c.y) + (b.x*b.x + b.y*b.y)*(c.y - a.y) + (c.x*c.x + c.y*c.y)*(a.y - b.y)) / d;
+    t.c.y = ((a.x*a.x + a.y*a.y)*(c.x - b.x) + (b.x*b.x + b.y*b.y)*(a.x - c.x) + (c.x*c.x + c.y*c.y)*(b.x - a.x)) / d;
+    t.r2 = d2(t.c, a);
+}
+
+bool in_circ(Tri t, Pt p) { return d2(t.c, p) < t.r2 - EPS; }
+
+vector<Tri> triangulate(vector<Pt>& points) {
+    int n = points.size();
+    ld mx = -1e18, my = -1e18, mix = 1e18, miy = 1e18;
+    for(auto& p : points) mx = max(mx, p.x), my = max(my, p.y), mix = min(mix, p.x), miy = min(miy, p.y);
+    ld dx = mx - mix, dy = my - miy, dmax = max(dx, dy), midx = (mix + mx) / 2, midy = (miy + my) / 2;
+    
+    // Super-triangle
+    Pt p1 = {midx - 20 * dmax, midy - dmax, n}, p2 = {midx, midy + 20 * dmax, n + 1}, p3 = {midx + 20 * dmax, midy - dmax, n + 2};
+    points.push_back(p1); points.push_back(p2); points.push_back(p3);
+
+    vector<Tri> tris;
+    Tri st = {{n, n + 1, n + 2}, {}, 0, true}; get_c(st, p1, p2, p3);
+    tris.push_back(st);
+
+    for (int i = 0; i < n; i++) {
+        vector<Edge> polygon;
+        for (auto& t : tris) {
+            if (t.active && in_circ(t, points[i])) {
+                t.active = false;
+                polygon.push_back({t.p[0], t.p[1]});
+                polygon.push_back({t.p[1], t.p[2]});
+                polygon.push_back({t.p[2], t.p[0]});
+            }
+        }
+        vector<Edge> boundary;
+        for(int j=0; j<polygon.size(); j++) {
+            bool shared = false;
+            for(int k=0; k<polygon.size(); k++) if(j!=k && polygon[j] == polygon[k]) { shared = true; break; }
+            if(!shared) boundary.push_back(polygon[j]);
+        }
+        for (auto& e : boundary) {
+            Tri nt = {{e.u, e.v, i}, {}, 0, true};
+            get_c(nt, points[e.u], points[e.v], points[i]);
+            tris.push_back(nt);
+        }
+    }
+    vector<Tri> res;
+    for(auto& t : tris) if(t.active && t.p[0]<n && t.p[1]<n && t.p[2]<n) res.push_back(t);
+    return res;
+}\end{lstlisting}
+\textbf{dinitz.cpp}\par
+\addcontentsline{toc}{section}{dinitz.cpp}
+\begin{lstlisting}
+Dinic:
+int from[MAXE], to[MAXE], cap[MAXE], prv[MAXE], head[MAXN], pt[MAXN], ec;
+void addEdge(int u, int v, int uv, int vu = 0){
+	from[ec] = u, to[ec] = v, cap[ec] = uv, prv[ec] = head[u], head[u] = ec++;
+	from[ec] = v, to[ec] = u, cap[ec] = vu, prv[ec] = head[v], head[v] = ec++;
+}
+int lv[MAXN], q[MAXN];
+bool bfs(int source, int sink){
+	memset(lv, 63, sizeof(lv));
+	int h = 0, t = 0;
+	lv[source] = 0;
+	q[t++] = source;
+	while (t-h){
+		int v = q[h++];
+		for (int e = head[v]; ~e; e = prv[e])
+			if (cap[e] && lv[v] + 1 < lv[to[e]]){
+				lv[to[e]] = lv[v] + 1;
+				q[t++] = to[e];
+			}
+	}
+	return lv[sink] < 1e8;
+}
+int dfs(int v, int sink, int f = 1e9){
+	if (v == sink || f == 0)
+		return f;
+	int ret = 0;
+	for (int &e = pt[v]; ~e; e = prv[e])
+		if (lv[v]+1 == lv[to[e]]){
+			int x = dfs(to[e], sink, min(f, cap[e]));
+			cap[e] -= x;
+			cap[e^1] += x;
+			ret += x;
+			f -= x;
+			if (!f)
+				break;
+		}
+	return ret;
+}
+int dinic(int source, int sink){
+	int ret = 0;
+	while (bfs(source, sink)){
+		memcpy(pt, head, sizeof(head));
+		ret += dfs(source, sink);
+	}
+	return ret;
+}
+
+	memset(head, -1, sizeof(head));
+//mohem
+
+// 1. Get flow on a specific edge index 'e'
+int get_flow(int e) {
+    // If the edge was added as addEdge(u, v, uv, 0):
+    return cap[e ^ 1]; 
+}
+
+// 2. Find Min-Cut Edges
+vector<int> get_min_cut() {
+    vector<int> cut_edges;
+    // bfs(source, sink) must be called last to set lv[]
+    for (int i = 0; i < ec; i += 2) { // Only check forward edges
+        int u = from[i], v = to[i];
+        if (lv[u] < 1e8 && lv[v] >= 1e8) {
+            cut_edges.push_back(i);
+        }
+    }
+    return cut_edges;
+}
+
+// 3. Bipartite Matching Recovery
+void print_matching(int n_left) {
+    for (int i = 0; i < ec; i += 2) {
+        int u = from[i], v = to[i];
+        // Assuming nodes 1..n_left are left side, others are right side
+        // Filter out source (0) and sink (T) edges
+        if (u >= 1 && u <= n_left && v > n_left && cap[i^1] > 0) {
+            cout << u << " matched with " << v << endl;
+        }
+    }
+}\end{lstlisting}
+\textbf{dp\_opt.cpp}\par
+\addcontentsline{toc}{section}{dp\_opt.cpp}
+\begin{lstlisting}
+=== DP OPTIMIZATIONS CHEATSHEET ===
+
+[1. CONVEX HULL TRICK (CHT) - MONOTONIC]
+- Form: dp[i] = min(dp[j] + m[j]*x[i] + c[j]) where m[j] is monotonic.
+- Strategy: Maintain a lower hull of lines. If slopes and x-queries are both monotonic, use a Deque (O(N)).
+- Code:
+struct L { ll m, c; ll f(ll x) { return m*x + c; } };
+L q[N]; int h, t;
+bool bad(L a, L b, L c) { return (__int128)(b.c-a.c)*(b.m-c.m) >= (__int128)(c.c-b.c)*(b.m-a.m); }
+void add(ll m, ll c) {
+    L l = {m, c};
+    while(t-h >= 2 && bad(q[t-2], q[t-1], l)) t--;
+    q[t++] = l;
+}
+ll qry(ll x) {
+    while(t-h >= 2 && q[h].f(x) >= q[h+1].f(x)) h++;
+    return q[h].f(x);
+}
+
+[2. LI CHAO TREE - NON-MONOTONIC CHT]
+- Form: Same as CHT, but slopes or x-queries are arbitrary.
+- Strategy: Segment tree where each node stores the "dominant" line for its range. O(log Range).
+- Code:
+struct L { ll m, c; ll f(ll x) { return m*x + c; } } tr[4*N];
+void ins(int v, int l, int r, L nl) {
+    int m = (l+r)/2;
+    bool bl = nl.f(l) < tr[v].f(l), bm = nl.f(m) < tr[v].f(m);
+    if(bm) swap(tr[v], nl);
+    if(l == r) return;
+    if(bl != bm) ins(2*v, l, m, nl);
+    else ins(2*v+1, m+1, r, nl);
+}
+ll qry(int v, int l, int r, int x) {
+    ll res = tr[v].f(x);
+    if(l == r) return res;
+    int m = (l+r)/2;
+    if(x <= m) return min(res, qry(2*v, l, m, x));
+    return min(res, qry(2*v+1, m+1, r, x));
+}
+
+[3. DIVIDE AND CONQUER (D&C)]
+- Form: dp[k][i] = min_{j<i} (dp[k-1][j] + cost(j, i))
+- Condition: Quadrangle Inequality on cost: cost(a, c) + cost(b, d) <= cost(a, d) + cost(b, c) for a<b<c<d.
+- Opt: opt[k][i] <= opt[k][i+1]. O(K N log N).
+- Code:
+void compute(int k, int L, int R, int oL, int oR) {
+    if(L > R) return;
+    int m = (L+R)/2, p = -1; dp[k][m] = INF;
+    for(int i=oL; i<=min(m, oR); i++) {
+        ll cur = dp[k-1][i] + cost(i, m);
+        if(cur < dp[k][m]) { dp[k][m] = cur; p = i; }
+    }
+    compute(k, L, m-1, oL, p); compute(k, m+1, R, p, oR);
+}
+
+[4. KNUTH OPTIMIZATION]
+- Form: dp[i][j] = min_{i<k<j} (dp[i][k] + dp[k][j]) + cost(i, j)
+- Condition: opt[i][j-1] <= opt[i][j] <= opt[i+1][j].
+- Opt: Reduces O(N^3) to O(N^2).
+- Code:
+for(int i=n; i>=1; i--) {
+    for(int j=i+1; j<=n; j++) {
+        if(j-i == 1) { dp[i][j] = 0; opt[i][j] = i; continue; }
+        dp[i][j] = INF;
+        for(int k=opt[i][j-1]; k<=opt[i+1][j]; k++) {
+            ll v = dp[i][k] + dp[k][j] + cost(i, j);
+            if(v < dp[i][j]) { dp[i][j] = v; opt[i][j] = k; }
+        }
+    }
+}
+
+[5. ALIENS TRICK (WQS BINARY SEARCH)]
+- Form: dp[k][n] is the max value using exactly k items. f(k) must be concave/convex.
+- Strategy: Binary search a penalty 'p' for using an item. Solve f(p) = max(dp[n] - p*count).
+- Code:
+while(lo <= hi) {
+    mid = (lo+hi)/2;
+    auto res = check(mid); // returns {max_val, count}
+    if(res.cnt >= K) { ans = res.val + K*mid; lo = mid+1; }
+    else hi = mid-1;
+}
+
+[6. SLOPE TRICK]
+- Form: dp[i][j] = min_{k<=j} (dp[i-1][k] + |j - a[i]|). dp functions are convex.
+- Strategy: Maintain the "slopes" of the convex function using two priority queues (left and right).
+- Use Case: Problems like "make array non-decreasing with min cost sum|a[i] - b[i]|".
+- Code:
+priority_queue<int> pq; ll ans = 0;
+for(int x : a) {
+    pq.push(x); pq.push(x);
+    ans += pq.top() - x;
+    pq.pop();
+} // Result is ans\end{lstlisting}
+\textbf{dynamic\_connectivity.cpp}\par
+\addcontentsline{toc}{section}{dynamic\_connectivity.cpp}
+\begin{lstlisting}
+=== DYNAMIC DATA STRUCTURES: DELETION VIA TIMELINE TREE ===
+
+[EXPLANATION]
+This technique (Divide and Conquer over Queries) allows any data structure that supports "Add" and "Rollback" to effectively support "Delete". 
+1. The "lifetime" of an element is the interval [L, R] of query indices during which it exists.
+2. Build a Segment Tree where the leaves are the query timestamps [1, Q].
+3. Store each element in the O(log Q) nodes of the tree that cover its lifetime.
+4. Perform a DFS on the tree:
+   - Entering a node: Apply all "Add" operations stored there to your data structure.
+   - At a leaf: The data structure now reflects the state at that timestamp; answer the query.
+   - Exiting a node: Rollback the operations performed when you entered.
+
+[USE CASES]
+- Offline Dynamic Connectivity: Count components or check connectivity with edge additions/deletions.
+- Dynamic Linear Basis: Find max XOR in a set of numbers where numbers are added and removed.
+- Dynamic Convex Hull: Maintain a set of lines and query max/min at a point.
+
+[SOLVING STRATEGY]
+- Data Structure Choice: Must support Rollback (usually via a stack). DSU must use Union-by-Rank/Size (NOT path compression) to keep find() at O(log N).
+- Edge Lifetimes: Use a `map<pair<int, int>, int>` to track when an element was added to determine its [L, R] interval when it is deleted.
+- Memory: Segment Tree nodes store vectors of elements. Total memory is O(N log Q).
+
+[CODE - DYNAMIC CONNECTIVITY EXAMPLE]
+const int N = 2e5 + 5;
+struct edge { int u, v; };
+vector<edge> t[4 * N];
+int p[N], sz[N], ans[N], comps, n, q;
+struct log { int u, v, s; };
+vector<log> stk;
+
+int find(int i) {
+    while (i == p[i]) i = p[i];
+    return i;
+}
+
+void unite(int u, int v) {
+    u = find(u), v = find(v);
+    if (u == v) return;
+    if (sz[u] < sz[v]) swap(u, v);
+    stk.push_back({u, v, sz[u] == sz[v]});
+    p[v] = u;
+    if (sz[u] == sz[v]) sz[u]++;
+    comps--;
+}
+
+void rollback(int lim) {
+    while (stk.size() > lim) {
+        log l = stk.back(); stk.pop_back();
+        p[l.v] = l.v;
+        if (l.s) sz[l.u]--;
+        comps++;
+    }
+}
+
+void add(int v, int tl, int tr, int l, int r, edge e) {
+    if (l > r) return;
+    if (l == tl && r == tr) t[v].push_back(e);
+    else {
+        int tm = (tl + tr) / 2;
+        add(2*v, tl, tm, l, min(r, tm), e);
+        add(2*v+1, tm+1, tr, max(l, tm+1), r, e);
+    }
+}
+
+void dfs(int v, int tl, int tr) {
+    int cur = stk.size();
+    for (edge& e : t[v]) unite(e.u, e.v);
+    if (tl == tr) ans[tl] = comps;
+    else {
+        int tm = (tl + tr) / 2;
+        dfs(2*v, tl, tm); dfs(2*v+1, tm+1, tr);
+    }
+    rollback(cur);
+}
+
+void solve() {
+    map<pair<int, int>, int> act;
+    comps = n;
+    for (int i = 1; i <= n; i++) p[i] = i, sz[i] = 1;
+    // ... Read queries, if add: act[{u,v}]=i, if del: add(1,1,q,act[{u,v}],i-1,{u,v}) ...
+    // ... After loop, for any remaining in map: add(1,1,q,start,q,{u,v}) ...
+    dfs(1, 1, q);
+}\end{lstlisting}
+\textbf{eularian tour.cpp}\par
+\addcontentsline{toc}{section}{eularian tour.cpp}
+\begin{lstlisting}
+void tour(int v , int b)
+{
+	if(b == 0) M[v] = 1 ; 
+	while( adj[v][b] .size())
+	{
+		auto k = adj[v][b].back() ; int u = k.X , id = k.Y ;  
+		adj[v][b].pop_back() ; 
+		if(mark[id] == 0)
+		{
+			mark[id]  = 1 ; 
+			tour(u , 1 -  b) ; 
+		}
+	}
+	ans.pb(v) ;  
+	a.pb({v , b}) ; 
+}
+ 
+\end{lstlisting}
+\textbf{fen2d.cpp}\par
+\addcontentsline{toc}{section}{fen2d.cpp}
+\begin{lstlisting}
+map<pair<int,int>,int>tree;
+int MAXX = 1e5 + 5, MAXY = 1e5+5;
+
+void update( int x, int y, int val )
+{
+    while( x <= MAXX )
+    {
+        int now = y;
+        while( now <= MAXY )
+        {
+            tree[{x,now}] += val;
+            now += now&(-now);
+        }
+        x += x&(-x);
+    }
+}
+
+int get( int x, int y )
+{
+    int ans = 0;
+    while( x > 0 )
+    {
+        int now = y;
+        while( now > 0 )
+        {
+            if( tree.find({x,now}) != tree.end() )
+                ans += tree[{x,now}];
+            now -= now&(-now);
+        }
+        x -= x&(-x);
+    }
+    return ans;
+}
+\end{lstlisting}
+\textbf{fenwickpro.cpp}\par
+\addcontentsline{toc}{section}{fenwickpro.cpp}
+\begin{lstlisting}
+inline void add(int ind , ll i , ll v){
+	for(i ++ ; i < mod ; i += i & -i){
+		fen[ind][i] += v ; 
+		//cout <<" bomb " << i << endl ; 
+	}
+}
+inline void ADD(ll l , ll r , ll x){
+	add(0 , l , x) ; 
+	add(0 , r+1 , -1 * x) ; 
+	add(1 , l , x * (l - 1ll)) ; 
+	add(1 , r + 1 , -1 * x * r) ; 
+}
+ll get(int ind , ll i){
+	ll res =0 ; 
+	for(i ++ ; i > 0 ; i -= i & -i){
+		if(fen[ind].find(i) != fen[ind].end())
+			res += fen[ind][i] ; 
+	}
+	return res ; 
+}
+ll GET(ll i){
+	return get(0 , i) * i - get(1 , i) ; 
+}
+\end{lstlisting}
+\textbf{fwht.cpp}\par
+\addcontentsline{toc}{section}{fwht.cpp}
+\begin{lstlisting}
+void fwht(vector<int>& a, bool inv) {
+    int n = a.size();
+    for (int len = 1; len < n; len <<= 1) {
+        for (int i = 0; i < n; i += 2 * len) {
+            for (int j = 0; j < len; j++) {
+                int u = a[i+j], v = a[i+len+j];
+                a[i+j] = u + v;
+                a[i+len+j] = u - v;
+                if (inv) { a[i+j] /= 2; a[i+len+j] /= 2; }
+            }
+        }
+    }
+}
+================================================================================
+                    FFT & NTT APPLICATIONS FOR ICPC
+================================================================================
+[1. COMBINATORIAL COUNTING & GENERATING FUNCTIONS]
+To find the number of ways to pick items that sum to X:
+- Define P(x) = sum(x^{value_i}). 
+- Picking K items with replacement: Result is coefficient of x^X in [P(x)]^K.
+- Use Binary Exponentiation on the polynomial: O(N log N log K).
+- Application: Knapsack-like problems where weights are small but K is large.
+
+[2. STRING MATCHING WITH WILDCARDS]
+Problem: Find all shifts of Pattern P in Text T where '?' matches anything.
+- Logic: Match at shift 'i' if sum_{j=0}^{m-1} (T[i+j] - P[j])^2 * T[i+j] * P[j] == 0.
+- Optimization: Expand (T-P)^2 * T * P = T^3*P - 2*T^2*P^2 + T*P^3.
+- Steps:
+    1. Reverse P.
+    2. Compute 3 convolutions: (T^3 * P_rev), (T^2 * P^2_rev), (T * P^3_rev).
+    3. Sum them at each index. If sum[k] == 0, shift k is a match.
+
+[3. ALL-PAIRS DISTANCE / SUMS]
+Problem: Given two sets A and B, find all possible values of (a + b) or (a - b).
+- a + b: Set freq[a] = 1, freq[b] = 1. Conv(freqA, freqB) gives counts of all sums.
+- a - b: Equivalent to a + (-b). Shift indices by a constant to handle negatives,
+  or reverse freqB and use convolution (effectively freqA[i] * freqB_rev[n-j]).
+
+[4. CHARACTER MATCHING AT ALL SHIFTS]
+Problem: For every possible shift of S relative to T, count matching characters.
+- For each char 'c' in alphabet:
+    1. A[i] = (S[i] == 'c')
+    2. B[i] = (T[i] == 'c')
+    3. Reverse B.
+    4. C_c = A * B.
+- Total matches at shift k = sum over all 'c' of C_c[k].
+
+[5. SIGNAL PROCESSING: CROSS-CORRELATION]
+To find the "best" alignment between two sequences (maximizing dot product):
+- dot_product(shift k) = sum(A[i] * B[i+k]).
+- This is exactly what convolution provides when one array is reversed.
+
+[6. ADVANCED POLYNOMIAL OPS (O(N log N))]
+- Polynomial Inverse: Solve A(x)B(x) = 1 mod x^n. (Used for Division).
+- Polynomial Log/Exp: Used for counting labeled structures (e.g., number of 
+  connected graphs with N nodes).
+- Square Root: Find B(x) such that B(x)^2 = A(x).
+
+[7. PRECISION TRICK: 3-MOD CRT]
+If the modulo is not NTT-friendly or coefficients exceed 10^9:
+- Run NTT under 3 different modulos: 998244353, 1004535809, 469762049.
+- Use Chinese Remainder Theorem (CRT) to combine results into a 64-bit integer.
+
+[8. BITWISE CONVOLUTIONS (FWHT)]
+- XOR Convolution: C[i ^ j] = sum(A[i] * B[j]).
+- AND Convolution: C[i & j] = sum(A[i] * B[j]).
+- OR Convolution:  C[i | j] = sum(A[i] * B[j]).
+Uses Fast Walsh-Hadamard Transform (O(N log N)).
+
+================================================================================\end{lstlisting}
+\textbf{game.cpp}\par
+\addcontentsline{toc}{section}{game.cpp}
+\begin{lstlisting}
+=== GAMES ON GRAPHS (RETROGRADE ANALYSIS) ===
+
+[EXPLANATION]
+In games on a directed graph, we classify nodes as WINNING, LOSING, or DRAW.
+1. LOSING: A node with no outgoing edges (terminal) or where all moves lead to WINNING nodes.
+2. WINNING: A node from which there is at least one move to a LOSING node.
+3. DRAW: Nodes that can never be classified as WIN or LOSE (usually part of a cycle).
+
+[USE CASES]
+- Games with cycles where "forever" play results in a draw.
+- Solving state-based games where states are nodes and moves are edges.
+- Determining game outcomes in O(V + E) time.
+
+[SOLVING STRATEGY]
+1. Use reverse edges (radj) to propagate state changes backward.
+2. Maintain 'deg[u]', the number of outgoing edges from node 'u'.
+3. Use a queue 'q' to process determined nodes (starting with terminal nodes).
+4. If a node 'v' is LOSING, all 'u' such that u->v become WINNING.
+5. If a node 'v' is WINNING, decrement 'deg[u]' for all u->v. If 'deg[u]' becomes 0, 'u' becomes LOSING.
+6. After processing, any node with 'res == 0' is a DRAW.
+
+[CODE]
+const int N = 2e5 + 5;
+vector<int> adj[N], radj[N];
+int deg[N], res[N], vis[N];
+
+void solve(int n) {
+    queue<int> q;
+    for (int i = 1; i <= n; i++) {
+        if (deg[i] == 0) {
+            res[i] = -1; // -1: Lose, 1: Win, 0: Draw
+            q.push(i);
+        }
+    }
+    while (!q.empty()) {
+        int v = q.front(); q.pop();
+        for (int u : radj[v]) {
+            if (res[u] != 0) continue;
+            if (res[v] == -1) {
+                res[u] = 1;
+                q.push(u);
+            } else if (--deg[u] == 0) {
+                res[u] = -1;
+                q.push(u);
+            }
+        }
+    }
+}
+
+void clr(int n) {
+    for (int i = 0; i <= n; i++) {
+        adj[i].clear(); radj[i].clear();
+        deg[i] = res[i] = vis[i] = 0;
+    }
+}
+
+---
+
+=== SPRAGUE-GRUNDY THEOREM & NIM ===
+
+[EXPLANATION]
+1. Nim-Sum: In Nim, the winning strategy is to maintain a XOR sum of piles equal to 0. A state is LOSING if its Nim-sum is 0, otherwise WINNING.
+2. Sprague-Grundy: Any impartial game (same moves for both players) is equivalent to a Nim pile of size G(s).
+3. G(s) = MEX({G(s') | s -> s'}), where s' are states reachable from s in one move.
+4. If a game consists of independent subgames, the total Grundy value is G = G(s1) ^ G(s2) ^ ... ^ G(sk).
+
+[USE CASES]
+- Games that can be decomposed into independent components (e.g., several piles, multiple pieces on a board).
+- Standard Nim variations (Staircase Nim, Nim with restricted moves).
+- Green Hackenbush on trees (G(v) = XOR sum of (G(child) + 1)).
+
+[SOLVING STRATEGY]
+1. If the game is a DAG, use DP/Memoization to calculate G(s) using the MEX of successors.
+2. If the game is Nim, simply XOR all pile sizes.
+3. For "Staircase Nim": Only piles on odd-numbered steps matter; the game is equivalent to Nim on those piles.
+4. For games with large states, look for a pattern in G(n) values (e.g., periodic or linear).
+
+[CODE]
+const int N = 1e5 + 5;
+int g[N];
+
+int get_mex(set<int>& s) {
+    int m = 0;
+    while (s.count(m)) m++;
+    return m;
+}
+
+// For a game like "Take 1, 3, or 4 items"
+void calc_g(int n) {
+    g[0] = 0;
+    int moves[] = {1, 3, 4};
+    for (int i = 1; i <= n; i++) {
+        set<int> s;
+        for (int m : moves) {
+            if (i - m >= 0) s.insert(g[i - m]);
+        }
+        g[i] = get_mex(s);
+    }
+}
+
+// XOR sum for multiple independent games
+int solve_nim(vector<int>& piles) {
+    int x = 0;
+    for (int p : piles) x ^= p;
+    return x != 0; // 1 if Win, 0 if Lose
+}
+
+void clr(int n) {
+    for (int i = 0; i <= n; i++) g[i] = 0;
+}\end{lstlisting}
+\textbf{hash.cpp}\par
+\addcontentsline{toc}{section}{hash.cpp}
+\begin{lstlisting}
+ll hsh(int l , int r){
+	return (h[r] - h[l] * pt[r-l] % mod + mod) % mod ; 
+}
+\end{lstlisting}
+\textbf{heap.cpp}\par
+\addcontentsline{toc}{section}{heap.cpp}
+\begin{lstlisting}
+[CODE]
+#include <queue>
+#include <vector>
+
+// Standard Max-Heap
+priority_queue<int> pq;
+
+// Standard Min-Heap
+priority_queue<int, vector<int>, greater<int>> min_pq;
+
+// Custom Comparator for Struct
+struct Node {
+    int u, dist;
+    bool operator<(const Node& o) const {
+        return dist > o.dist; // Reversed for min-priority (useful in Dijkstra)
+    }
+};
+priority_queue<Node> custom_pq;
+
+// Fast build from existing vector
+void build_fast(vector<int>& v) {
+    priority_queue<int> fast_pq(v.begin(), v.end()); // O(N)
+}\end{lstlisting}
+\textbf{hld.cpp}\par
+\addcontentsline{toc}{section}{hld.cpp}
+\begin{lstlisting}
+void predfs(int v , int p){
+	sz[v] = 1 ; if(p != -1) h[v] = h[p] + 1; par[v] = p ; 
+	for(auto u : adj[v]){
+		if(u != p){
+			predfs(u , v) ;
+			if(bc[v] == -1 || sz[u] > sz[bc[v]]) bc[v] = u ; 
+			sz[v] += sz[u] ; 
+		}
+	}
+}
+void dfs(int v , int p , int id){
+	t.pb(v) ; 
+	st[v] = cnt ; 
+	cnt++ ; 
+	if(id) hd[v] = v ; 
+	else hd[v] = hd[p] ; 
+	if(bc[v] != -1){
+		dfs(bc[v] , v , 0) ; 
+	}
+	for(auto u : adj[v]) {
+		if(u != p && u != bc[v]) dfs(u , v , 1) ;
+	}
+}
+void getp(int v){
+	while(v != -1){
+		path.pb({st[hd[v]] , st[v] + 1}) ; 
+		v = par[hd[v]] ; 
+	}
+}
+\end{lstlisting}
+\textbf{impy.cpp}\par
+\addcontentsline{toc}{section}{impy.cpp}
+\begin{lstlisting}
+import sys
+# --- 1. Fast I/O Setup ---
+input = sys.stdin.readline 
+# Bulk Read (Reads entire input at once)
+data = sys.stdin.read().split()
+iterator = iter(data)
+# usage: val = next(iterator)
+
+# --- 2. String Manipulation (Strip) ---
+s = "  Hello World  \n"
+clean = s.strip()   # "Hello World" (Both sides)
+left  = s.lstrip() or rstrip()
+# --- 3. Iterators ---
+names = ["Alice", "Bob"]
+ages = [25, 30]
+# Enumerate (Index + Value)
+for i, name in enumerate(names):
+    # i=0, name="Alice"...
+# Zip (Two lists at once)
+for name, age in zip(names, ages):
+    # name="Alice", age=25...
+# --- 4. Output Formatting ---
+x = 42
+pi = 3.14159
+print(f"{x:05d}")    # 00042 (Zero pad)
+print(f"{x:<5d}")    # "42   " (Left align)
+print(f"{pi:.3f}")   # 3.142 (Precision)
+print(f"{pi:7.2f}")  # "   3.14" (Width 7, 2 decimals)
+\end{lstlisting}
+\textbf{largest\_zero\_submatrix.cpp}\par
+\addcontentsline{toc}{section}{largest\_zero\_submatrix.cpp}
+\begin{lstlisting}
+=== LARGEST ZERO SUBMATRIX ===
+
+[EXPLANATION]
+Given a binary matrix, we want to find the submatrix (rectangle) with the maximum area consisting only of zeros. This is solved by transforming the 2D grid into a "Largest Rectangle in Histogram" problem for each row. 
+For a fixed row $i$, let $h[j]$ be the number of consecutive zeros in column $j$ ending at row $i$. We iterate through rows, update $h[j]$, and solve the histogram problem in $O(M)$ using a monotonic stack.
+
+[USE CASES]
+- Finding the largest empty rectangular area in a grid with obstacles.
+- Maximizing profit in a 2D layout where certain cells are blocked.
+- Base logic for "Number of submatrices with property P" problems.
+
+[SOLVING STRATEGY]
+1. Maintain an array $h[M]$ where $h[j]$ is the height of consecutive zeros at column $j$.
+2. For each row:
+   - If $mat[i][j] == 0$, $h[j]++$; else $h[j] = 0$.
+   - Use a monotonic stack to find $L[j]$ and $R[j]$, the nearest columns to the left and right with height strictly less than $h[j]$.
+   - The area for column $j$ is $h[j] \times (R[j] - L[j] - 1)$.
+3. Total Complexity: $O(N \times M)$.
+4. To count *all* zero submatrices: Instead of max area, use $dp[j] = h[j] \times (j - L[j]) + dp[L[j]]$. The sum of $dp[j]$ across all cells is the total count.
+
+[CODE]
+const int N = 1005;
+int h[N], L[N], R[N], st[N], n, m;
+long long dp[N];
+
+long long solve_area() {
+    long long mx = 0;
+    int top = 0;
+    for (int i = 0; i < m; i++) {
+        while (top > 0 && h[st[top - 1]] >= h[i]) top--;
+        L[i] = (top == 0 ? -1 : st[top - 1]);
+        st[top++] = i;
+    }
+    top = 0;
+    for (int i = m - 1; i >= 0; i--) {
+        while (top > 0 && h[st[top - 1]] >= h[i]) top--;
+        R[i] = (top == 0 ? m : st[top - 1]);
+        st[top++] = i;
+    }
+    for (int i = 0; i < m; i++) 
+        mx = max(mx, (long long)h[i] * (R[i] - L[i] - 1));
+    return mx;
+}
+
+long long count_all() {
+    long long tot = 0;
+    int top = 0;
+    for (int i = 0; i < m; i++) {
+        while (top > 0 && h[st[top - 1]] >= h[i]) top--;
+        int left = (top == 0 ? -1 : st[top - 1]);
+        if (left == -1) dp[i] = (long long)h[i] * (i + 1);
+        else dp[i] = (long long)h[i] * (i - left) + dp[left];
+        st[top++] = i;
+        tot += dp[i];
+    }
+    return tot;
+}
+
+void clr() {
+    for (int i = 0; i <= m; i++) h[i] = dp[i] = 0;
+}
+
+/* Usage inside row loop:
+for (int i = 0; i < n; i++) {
+    for (int j = 0; j < m; j++) {
+        if (a[i][j] == 0) h[j]++;
+        else h[j] = 0;
+    }
+    ans = max(ans, solve_area());
+}
+*/\end{lstlisting}
+\textbf{lib.cpp}\par
+\addcontentsline{toc}{section}{lib.cpp}
+\begin{lstlisting}
+#include <bits/stdc++.h>
+using namespace std;
+#define ll long long
+#define mk make_pair
+
+
+struct P {
+    ll x, y;
+    void read() { cin >> x >> y; }
+    P operator-(const P& b) const { return P{x - b.x, y - b.y}; }
+    void operator-=(const P& b) {
+        x -= b.x;
+        y -= b.y;
+    }
+    ll operator*(const P& b) const { return x * b.y - y * b.x; }
+    bool operator<(const P& b) const { return mk(x, y) < mk(b.x, b.y); }
+    bool operator>(const P& b) const { return mk(x, y) > mk(b.x, b.y); }
+    bool operator<=(const P& b) const { return mk(x, y) <= mk(b.x, b.y); }
+    bool operator>=(const P& b) const { return mk(x, y) >= mk(b.x, b.y); }
+    ll triangle(P& b, P& c) { return (b - *this) * (c - *this); }
+};
+ 
+bool segintersect(P a, P b, P c, P d) {
+    if (!((b - a) * (d - c))) {      // Check if lines are parallel
+        if (!((b - a) * (c - a))) {  // Check if lines are collinear
+            if (max(a, b) < min(c, d) || max(c, d) < min(a, b)) {
+                return 0;
+            }
+            return 1;
+        }
+        return 0;
+    } else {
+        bool fact1 = ((b - a) * (c - a) > 0) && ((b - a) * (d - a) > 0) or
+                     ((b - a) * (c - a) < 0) && ((b - a) * (d - a) < 0);
+        bool fact2 = ((d - c) * (b - c) > 0) && ((d - c) * (a - c) > 0) or
+                     ((d - c) * (b - c) < 0) && ((d - c) * (a - c) < 0);
+        if (fact1 || fact2) {
+            return 0;
+        }
+        return 1;
+    }
+}
+ 
+ll polygonarea2(vector<P> vv) {
+    vector<P> v = vv;
+    v.push_back(vv[0]);
+    ll sum = 0;
+    for (int i = 0; i < v.size() - 1; i++) {
+        sum += v[i].x * v[i + 1].y - v[i].y * v[i + 1].x;
+    }
+    return abs(sum);
+}
+ 
+// checks if we draw a parallel ray to x vector if it intersects seg P2P3
+bool onseg(const P& a, const P& b, const P& c) {
+    if ((b - a) * (c - a) != 0) return false;
+    return (a.x >= min(b.x, c.x) && a.x <= max(b.x, c.x)) &&
+           (a.y >= min(b.y, c.y) && a.y <= max(b.y, c.y));
+}
+ 
+string inpolygon(const P& a, const vector<P>& v) {
+    ll cnt = 0;
+    bool boundary = false;
+    int n = v.size();
+ 
+    for (int i = 0; i < n; i++) {
+        int j = (i + 1) % n;
+ 
+        if (onseg(a, v[i], v[j])) {
+            boundary = true;
+            break;
+        }
+ 
+        if ((v[i].y > a.y) != (v[j].y > a.y)) {
+            double x_intersect =
+                (double)(v[j].x - v[i].x) * (a.y - v[i].y) / (v[j].y - v[i].y) +
+                v[i].x;
+            if (a.x < x_intersect) {
+                cnt++;
+            }
+        }
+    }
+ 
+    if (boundary) return "BOUNDARY\n";
+    return (cnt % 2 == 1) ? "INSIDE\n" : "OUTSIDE\n";
+}
+ 
+ll gcd(ll a, ll b) {
+    while (b != 0) {
+        ll temp = b;
+        b = a % b;
+        a = temp;
+    }
+    return a;
+}
+pair<ll,ll> insideBoundary(vector<P>&v){
+    ll bnd=0,in=0;
+    ll area2=polygonarea2(v);
+    for  (int i=0;i<v.size();i++){
+       ll j=(i+1)%v.size();
+        if (v[i].x==v[j].x) bnd+=abs(v[j].y-v[i].y);
+        else if (v[i].y==v[j].y) bnd+=abs(v[j].x-v[i].x);
+        else bnd+=gcd(abs(v[j].x-v[i].x),abs(v[j].y-v[i].y));
+    }
+    in=(area2+2-bnd)/2;
+    return mk(in,bnd);
+}
+ 
+bool ccw(const P& a, const P& b, const P& c) {
+    return (b - a) * (c - a) > 0;
+}
+ 
+vector<P> convexhull(vector<P> v) {
+    ll n = v.size(), k = 0;
+    if (n == 1) return v;
+    sort(v.begin(), v.end());
+    vector<P> hull(2 * n);
+    for (ll i = 0; i < n; ++i) {
+        while (k >= 2 && ccw(hull[k - 2], hull[k - 1], v[i])) --k;
+        hull[k++] = v[i];
+    }
+    for (ll i = n - 2, t = k + 1; i >= 0; --i) {
+        while (k >= t && ccw(hull[k - 2], hull[k - 1], v[i])) --k;
+        hull[k++] = v[i];
+    }
+    hull.resize(k-1); 
+    return hull;
+}
+
+
+struct Line {
+    // ax + by + c = 0
+    ll a, b, c;
+
+    Line() {}
+    Line(ll a, ll b, ll c) : a(a), b(b), c(c) {}
+
+    Line(const P& p1, const P& p2) {
+        a = p2.y - p1.y;
+        b = p1.x - p2.x;
+        c = -(a * p1.x + b * p1.y);
+    }
+
+    bool onLine(const P& p) const {
+        return a * p.x + b * p.y + c == 0;
+    }
+
+    bool parallel(const Line& other) const {
+        return a * other.b == b * other.a;
+    }
+
+    bool same(const Line& other) const {
+        return parallel(other) && a * other.c == c * other.a &&
+               b * other.c == c * other.b;
+    }
+
+    pair<double, double> intersect(const Line& other) const {
+        double det = (double)a * other.b - (double)b * other.a;
+        double x = (double)(b * other.c - c * other.b) / det;
+        double y = (double)(c * other.a - a * other.c) / det;
+        return {x, y};
+    }
+
+    double dist(const P& p) const {
+        return abs((double)a * p.x + (double)b * p.y + c) /
+               sqrt((double)a * a + (double)b * b);
+    }
+};
+
+
+struct Circle {
+    P c;
+    ll r;
+
+    Circle() {}
+    Circle(P c, ll r) : c(c), r(r) {}
+    // Constructor from three points (Circumcircle)
+    Circle(P a, P b, P c) {
+        double x1 = a.x, y1 = a.y;
+        double x2 = b.x, y2 = b.y;
+        double x3 = c.x, y3 = c.y;
+
+        // D is the denominator. If D is 0, points are collinear.
+        double D = 2 * (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2));
+        
+        if (abs(D) < 1e-9) {
+            // Handle collinear points: Center at infinity or invalid
+            this->c = {0, 0};
+            this->r = -1; 
+            return;
+        }
+
+        double ux = ((x1 * x1 + y1 * y1) * (y2 - y3) + 
+                     (x2 * x2 + y2 * y2) * (y3 - y1) + 
+                     (x3 * x3 + y3 * y3) * (y1 - y2)) / D;
+                     
+        double uy = ((x1 * x1 + y1 * y1) * (x3 - x2) + 
+                     (x2 * x2 + y2 * y2) * (x1 - x3) + 
+                     (x3 * x3 + y3 * y3) * (x2 - x1)) / D;
+
+        this->c = {(long long)round(ux), (long long)round(uy)};
+        this->r = (long long)round(sqrt((ux - x1) * (ux - x1) + (uy - y1) * (uy - y1)));
+    }
+    bool contains(const P& p) const {
+        ll dx = p.x - c.x;
+        ll dy = p.y - c.y;
+        return dx * dx + dy * dy <= r * r;
+    }
+
+
+    int intersectLine(const Line& l, vector<pair<double,double>>& pts) const {
+        double d = l.dist(c);
+        if (d > r) return 0;
+
+        double A = l.a, B = l.b, C = l.c;
+        double x0 = c.x, y0 = c.y;
+
+        double t = -(A * x0 + B * y0 + C) / (A * A + B * B);
+        double xh = x0 + A * t;
+        double yh = y0 + B * t;
+
+        if (abs(d - r) < 1e-9) {
+            pts.push_back({xh, yh});
+            return 1;
+        }
+
+        double len = sqrt(r * r - d * d);
+        double vx = -B / sqrt(A * A + B * B);
+        double vy = A / sqrt(A * A + B * B);
+
+        pts.push_back({xh + vx * len, yh + vy * len});
+        pts.push_back({xh - vx * len, yh - vy * len});
+        return 2;
+    }
+
+
+    int intersectCircle(const Circle& other, vector<pair<double,double>>& pts) const {
+        double d = hypot(c.x - other.c.x, c.y - other.c.y);
+
+        if (d > r + other.r) return 0;
+        if (d < abs(r - other.r)) return 0;
+        if (d == 0 && r == other.r) return -1; 
+
+        double a = (r * r - other.r * other.r + d * d) / (2 * d);
+        double h = sqrt(max(0.0, (double)r * r - a * a));
+
+        double x2 = c.x + a * (other.c.x - c.x) / d;
+        double y2 = c.y + a * (other.c.y - c.y) / d;
+
+        double rx = -(other.c.y - c.y) * (h / d);
+        double ry = (other.c.x - c.x) * (h / d);
+
+        pts.push_back({x2 + rx, y2 + ry});
+        if (h > 1e-9)
+            pts.push_back({x2 - rx, y2 - ry});
+
+        return pts.size();
+    }
+};
+
+Line perpendicularBisector(const P& a, const P& b) {
+    ll mx = a.x + b.x;
+    ll my = a.y + b.y;
+    ll dx = b.x - a.x;
+    ll dy = b.y - a.y;
+    ll A = -dy * 2;
+    ll B = dx * 2;
+    ll C = dy * mx - dx * my;
+
+    return Line(A, B, C);
+}
+Line angleBisector(const P& a, const P& b, const P& c) {
+    double v1x = a.x - b.x;
+    double v1y = a.y - b.y;
+    double v2x = c.x - b.x;
+    double v2y = c.y - b.y;
+    double d1 = hypot(v1x, v1y);
+    double d2 = hypot(v2x, v2y);
+    v1x /= d1; v1y /= d1;
+    v2x /= d2; v2y /= d2;
+    double dx = v1x + v2x;
+    double dy = v1y + v2y;
+    double A = -dy;
+    double Bc = dx;
+    double C = -(A * b.x + Bc * b.y);
+    const double SCALE = 1e6;
+    return Line(
+        (ll)(A * SCALE),
+        (ll)(Bc * SCALE),
+        (ll)(C * SCALE)
+    );
+}
+
+void sortAroundOrigin(vector<P>& v) {
+    auto half = [&](const P& p) {
+        return (p.y > 0) || (p.y == 0 && p.x > 0);
+    };
+
+    sort(v.begin(), v.end(), [&](const P& a, const P& b) {
+        bool ha = half(a);
+        bool hb = half(b);
+        if (ha != hb) return ha > hb;  
+        ll cross = a * b; 
+        if (cross != 0) return cross > 0; 
+        return a.x * a.x + a.y * a.y < b.x * b.x + b.y * b.y;
+    });
+}
+
+vector<pair<double,double>> tangentPoints(const P& p, const Circle& cir) {
+    vector<pair<double,double>> res;
+
+    double dx = p.x - cir.c.x;
+    double dy = p.y - cir.c.y;
+    double r = cir.r;
+
+    double d2 = dx*dx + dy*dy;
+    if (d2 < r*r) return res;   
+
+    double d = sqrt(d2);
+    double base = atan2(dy, dx);
+
+    if (d2 == r*r) {
+        res.push_back({p.x, p.y});
+        return res;
+    }
+
+    double ang = acos(r / d);
+
+    for (int s : {-1, 1}) {
+        double theta = base + s * ang;
+        double x = cir.c.x + r * cos(theta);
+        double y = cir.c.y + r * sin(theta);
+        res.push_back({x, y});
+    }
+    return res;
+}
+
+pair<double,double> rotatePoint(const P& p, const P& O, double ang) {
+    double x = p.x - O.x;
+    double y = p.y - O.y;
+
+    double c = cos(ang);
+    double s = sin(ang);
+
+    double xr = x * c - y * s;
+    double yr = x * s + y * c;
+
+    return {xr + O.x, yr + O.y};
+}
+
+
+pair<double,double> invertPoint(const P& p, const Circle& cir) {
+    double dx = p.x - cir.c.x;
+    double dy = p.y - cir.c.y;
+
+    double d2 = dx*dx + dy*dy;
+    double k = (double)cir.r * cir.r / d2;
+
+    double x = cir.c.x + dx * k;
+    double y = cir.c.y + dy * k;
+
+    return {x, y};
+}
+
+const double PI = acos(-1);
+using cd = complex<double>;
+ 
+vector<cd> fft(vector<cd> v, bool invert) {
+    int n = v.size();
+    if (n == 1) return v;
+ 
+    vector<cd> P[2];
+    for (int i = 0; i < n; i++) P[i & 1].push_back(v[i]);
+ 
+    vector<cd> S0 = fft(P[0], invert);
+    vector<cd> S1 = fft(P[1], invert);
+ 
+    vector<cd> res(n);
+ 
+    cd wn = invert ? cd(cos(-2 * PI / n), sin(-2 * PI / n)) : cd(cos(2 * PI / n), sin(2 * PI / n));
+ 
+    cd w(1);
+    for (int i = 0; i < n / 2; i++) {
+        res[i] = S0[i] + w * S1[i];
+        res[i + n / 2] = S0[i] - w * S1[i];
+        w *= wn;
+    }
+ 
+    if (invert)
+        for (cd& x : res) x /= 2.0;
+ 
+    return res;
+}
+
+
+\end{lstlisting}
+\textbf{manacher.cpp}\par
+\addcontentsline{toc}{section}{manacher.cpp}
+\begin{lstlisting}
+=== MANACHER'S ALGORITHM ===
+
+[EXPLANATION]
+Manacher's algorithm finds all palindromic substrings in a string in O(N). It computes two arrays:
+1. d1[i]: The number of odd-length palindromes centered at index i (radius including the center).
+2. d2[i]: The number of even-length palindromes centered at index i (specifically, the palindrome consists of s[i-k...i+k-1]).
+
+[USE CASES]
+- Finding the Longest Palindromic Substring (LPS).
+- Counting the total number of palindromic substrings.
+- O(1) Palindrome Queries: Checking if any substring s[L...R] is a palindrome.
+- Solving problems involving "palindromic tree" logic when the tree is overkill.
+
+[SOLVING STRATEGY]
+1. Build d1 and d2. To find the longest palindrome:
+   - For odd: len = 2 * d1[i] - 1.
+   - For even: len = 2 * d2[i].
+2. Total palindromes: sum(d1[i]) + sum(d2[i]).
+3. Substring s[L...R] is a palindrome if:
+   - len = R - L + 1.
+   - If len is odd: d1[(L+R)/2] >= (len+1)/2.
+   - If len is even: d2[(L+R+1)/2] >= len/2.
+
+[CODE]
+const int N = 1e6 + 5;
+int d1[N], d2[N];
+
+void manacher(string s) {
+    int n = s.size();
+    for (int i = 0, l = 0, r = -1; i < n; i++) {
+        int k = (i > r) ? 1 : min(d1[l + r - i], r - i + 1);
+        while (0 <= i - k && i + k < n && s[i - k] == s[i + k]) k++;
+        d1[i] = k--;
+        if (i + k > r) l = i - k, r = i + k;
+    }
+    for (int i = 0, l = 0, r = -1; i < n; i++) {
+        int k = (i > r) ? 0 : min(d2[l + r - i + 1], r - i + 1);
+        while (0 <= i - k - 1 && i + k < n && s[i - k - 1] == s[i + k]) k++;
+        d2[i] = k--;
+        if (i + k > r) l = i - k - 1, r = i + k;
+    }
+}
+
+void clr(int n) {
+    for (int i = 0; i <= n; i++) d1[i] = d2[i] = 0;
+}\end{lstlisting}
+\textbf{max\_clique.cpp}\par
+\addcontentsline{toc}{section}{max\_clique.cpp}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+
+const int N = 42;
+
+int g[N][N];
+int res;
+long long edges[N];
+//3 ^ (n / 3)
+void BronKerbosch(int n, long long R, long long P, long long X) {
+  if (P == 0LL && X == 0LL) { //here we will find all possible maximal cliques (not maximum) i.e. there is no node which can be included in this set
+    int t = __builtin_popcountll(R);
+    res = max(res, t);
+    return;
+  }
+  int u = 0;
+  while (!((1LL << u) & (P | X))) u ++;
+  for (int v = 0; v < n; v++) {
+    if (((1LL << v) & P) && !((1LL << v) & edges[u])) {
+      BronKerbosch(n, R | (1LL << v), P & edges[v], X & edges[v]);
+      P -= (1LL << v);
+      X |= (1LL << v);
+    }
+  }
+}
+
+int max_clique (int n) {
+  res = 0;
+  for (int i = 1; i <= n; i++) {
+    edges[i - 1] = 0;
+    for (int j = 1; j <= n; j++)  if (g[i][j]) edges[i - 1] |= ( 1LL << (j - 1) );
+  }
+  BronKerbosch(n, 0, (1LL << n) - 1, 0);
+  return res;
+}
+int32_t main() {
+  ios_base::sync_with_stdio(0);
+  cin.tie(0);
+
+  map<string, int> mp;
+  set<int>se;
+  int n, m;
+  cin >> n >> m;
+  for (int i = 1; i <= n + 1; i++) {
+    int ty;
+    if (i <= n) cin >> ty;
+    if (ty == 1 || i > n) {
+      for (auto x : se) for (auto y : se) g[x][y] = 1, g[y][x] = 1;
+      se.clear();
+    } else {
+      string s;
+      cin >> s;
+      if (mp.find(s) == mp.end()) {
+        mp[s];
+        mp[s] = mp.size();
+      }
+      int p = mp[s];
+      se.insert(p);
+    }
+  }
+  for (int i = 1; i <= m; i++) for (int j = 1; j <= m; j++) g[i][j] = !g[i][j];
+  for (int i = 1; i <= m; i++) g[i][i] = 0;
+  cout << max_clique(m) << '\n';
+  return 0;
+}
+// https://codeforces.com/contest/1105/problem/E\end{lstlisting}
+\textbf{max\_xor\_subset.cpp}\par
+\addcontentsline{toc}{section}{max\_xor\_subset.cpp}
+\begin{lstlisting}
+=== XOR BASIS ===
+ll basis[64];
+void insert(ll x) {
+    for (int i = 62; i >= 0; i--) {
+        if (!(x >> i)) continue;
+        if (!basis[i]) { basis[i] = x; return; }
+        x ^= basis[i];
+    }
+}
+
+// Maximum XOR sum possible from any subset
+ll max_xor() {
+    ll res = 0;
+    for (int i = 62; i >= 0; i--) 
+        if ((res ^ basis[i]) > res) res ^= basis[i];
+    return res;
+}\end{lstlisting}
+\textbf{mcmf.cpp}\par
+\addcontentsline{toc}{section}{mcmf.cpp}
+\begin{lstlisting}
+ 
+template<typename F, typename C, int MAXN, int MAXM>
+struct MinCostMaxFlow {
+	struct Edge {
+		int from, to;
+		F cap;
+		C cost;
+	};
+ 
+ 
+	Edge E[2 * MAXM];
+	int m, par[MAXN], s, t;
+	C dist[MAXN], cost = 0;
+	F mn[MAXN], flow = 0;
+	vector<int> adj[MAXN];
+ 
+	inline void add_edge(int u, int v, F cap, C cost) {
+		adj[u].push_back(m);
+		E[m++] = {u, v, cap, cost};
+		adj[v].push_back(m);
+		E[m++] = {v, u, 0, -cost};
+	}
+ 
+	inline void SPFA() {
+		fill(dist, dist + MAXN, numeric_limits<C>::max());
+		fill(par, par + MAXN, -1);
+		queue<int> q;
+ 
+		dist[s] = 0;
+		q.push(s);
+		mn[s] = numeric_limits<F>::max();
+	
+		while (!q.empty()) {
+			int v = q.front();
+			q.pop();
+ 
+			for (int id : adj[v]) {
+				int u = E[id].to;
+				if (!E[id].cap) continue;
+ 
+				if (dist[u] > dist[v] + E[id].cost) {
+					dist[u] = dist[v] + E[id].cost;
+					q.push(u);
+					par[u] = id;
+					mn[u] = min(mn[v], E[id].cap);
+				}
+			}
+		}
+	}
+ 
+	inline F solve() {
+		SPFA();
+ 
+		if (par[t] == -1) return 0;
+		F c = mn[t], v = t;
+		flow += c;
+		cost += c * dist[t];
+ 
+		while (v != s) {
+			int id = par[v];
+			E[id].cap -= c;
+			E[id ^ 1].cap += c;
+			v = E[id].from;
+		}
+ 
+		return c;
+	}
+ 
+	inline pair<F, C> max_flow(int _s, int _t) {
+		s = _s, t = _t;
+		while (true) {
+			F c = solve();
+			if (!c) break;
+		}
+ 
+		return {flow, cost};
+	}
+};
+ 
+const ll MAXN = 402;
+MinCostMaxFlow<int, double, MAXN * 2, MAXN * MAXN> flow;
+\end{lstlisting}
+\textbf{mex.cpp}\par
+\addcontentsline{toc}{section}{mex.cpp}
+\begin{lstlisting}
+=== MEX (MINIMUM EXCLUDED VALUE) ===
+
+[EXPLANATION]
+The MEX of a set is the smallest non-negative integer not present in it. 
+Key Property: The MEX of a set S is always  |S|. This allows limiting the search range to [0, N] for an array of size N.
+
+[USE CASES]
+- Grundy numbers in impartial games (Nim-sum).
+- Range MEX queries (finding MEX of a subarray [L, R]).
+- Finding the smallest missing ID in a system with updates.
+
+[SOLVING STRATEGY]
+1. Static MEX: Use a frequency array or bitset. O(N).
+2. Range MEX (Static): 
+   - Use a Persistent Segment Tree. 
+   - Each leaf 'i' in the tree stores the last index where the value 'i' appeared. 
+   - Each internal node stores the minimum 'last seen index' in its range.
+   - For a query [L, R], search the version of the tree for prefix R. Find the smallest 'i' such that its last seen index is < L.
+3. Range MEX (Dynamic): Use Square Root Decomposition or a Segment Tree of Sets (heavy). Mo's algorithm works in O(NQ) for offline.
+
+[CODE]
+const int N = 2e5 + 5;
+const int M = N * 40; // Persistent nodes
+int ls[M], rs[M], mn[M], rt[N], nodes;
+
+int upd(int prev, int tl, int tr, int val, int idx) {
+    int v = ++nodes;
+    ls[v] = ls[prev]; rs[v] = rs[prev];
+    if (tl == tr) {
+        mn[v] = idx;
+        return v;
+    }
+    int tm = (tl + tr) / 2;
+    if (val <= tm) ls[v] = upd(ls[prev], tl, tm, val, idx);
+    else rs[v] = upd(rs[prev], tm + 1, tr, val, idx);
+    mn[v] = min(mn[ls[v]], mn[rs[v]]);
+    return v;
+}
+
+int qry(int v, int tl, int tr, int L) {
+    if (tl == tr) return tl;
+    int tm = (tl + tr) / 2;
+    if (mn[ls[v]] < L) return qry(ls[v], tl, tm, L);
+    return qry(rs[v], tm + 1, tr, L);
+}
+
+void clr(int n) {
+    for (int i = 0; i <= nodes; i++) ls[i] = rs[i] = mn[i] = 0;
+    for (int i = 0; i <= n; i++) rt[i] = 0;
+    nodes = 0;
+}
+
+/* Usage for Range MEX:
+for (int i = 1; i <= n; i++) {
+    int x; cin >> x;
+    if (x > n) x = n + 1; // Values > n don't affect MEX
+    rt[i] = upd(rt[i-1], 0, n + 1, x, i);
+}
+int res = qry(rt[R], 0, n + 1, L);
+*/\end{lstlisting}
+\textbf{mobius.cpp}\par
+\addcontentsline{toc}{section}{mobius.cpp}
+\begin{lstlisting}
+=== MBIUS INVERSION & NUMBER THEORY ===
+
+[EXPLANATION]
+1. Mbius Function ((n)):
+   - (1) = 1.
+   - (n) = 0 if n is divisible by any prime squared (p^2 | n).
+   - (n) = (-1)^k if n is a product of k distinct primes.
+2. Mbius Inversion Formula:
+   If f(n) = sum_{d|n} g(d), then g(n) = sum_{d|n} (d) * f(n/d).
+3. Fundamental Property:
+   sum_{d|gcd(i, j)} (d) = [gcd(i, j) == 1]. This is the "sieve" that converts GCD constraints into sums.
+
+[USE CASES]
+- Counting pairs (i, j) with 1 <= i <= N, 1 <= j <= M such that gcd(i, j) = K.
+- Evaluating sums like sum_{i=1 to N} sum_{j=1 to M} gcd(i, j).
+- Problems involving "square-free" numbers or counts of coprime elements.
+
+[SOLVING STRATEGY]
+1. Compute (n) using a Linear Sieve in O(N).
+2. Rewrite the problem to isolate the GCD:
+   - To count pairs with gcd(i, j) = K, it is equivalent to counting pairs (i', j') with 1 <= i' <= N/K, 1 <= j' <= M/K such that gcd(i', j') = 1.
+   - Use the property: sum_{i=1 to N} sum_{j=1 to M} [gcd(i, j)=1] = sum_{d=1 to min(N, M)} (d) * floor(N/d) * floor(M/d).
+3. Optimization: For multiple queries or large N, use Block Decomposition (Square Root Trick) on floor(N/d) and floor(M/d) to answer in O(sqrt(N)).
+
+[CODE]
+const int N = 1e6 + 5;
+int p[N], mu[N], vis[N], smu[N], cnt;
+
+void sieve(int n) {
+    mu[1] = 1;
+    for (int i = 2; i <= n; i++) {
+        if (!vis[i]) {
+            p[cnt++] = i;
+            mu[i] = -1;
+        }
+        for (int j = 0; j < cnt && i * p[j] <= n; j++) {
+            vis[i * p[j]] = 1;
+            if (i % p[j] == 0) {
+                mu[i * p[j]] = 0;
+                break;
+            }
+            mu[i * p[j]] = -mu[i];
+        }
+    }
+    for (int i = 1; i <= n; i++) smu[i] = smu[i - 1] + mu[i];
+}
+
+// O(sqrt(N)) query: Count pairs (i, j) with 1 <= i <= n, 1 <= j <= m and gcd(i, j) == 1
+ll qry(int n, int m) {
+    ll res = 0;
+    int lim = min(n, m);
+    for (int l = 1, r; l <= lim; l = r + 1) {
+        r = min({lim, n / (n / l), m / (m / l)});
+        res += (ll)(smu[r] - smu[l - 1]) * (n / l) * (m / l);
+    }
+    return res;
+}
+
+void clr(int n) {
+    cnt = 0;
+    for (int i = 0; i <= n; i++) vis[i] = mu[i] = smu[i] = 0;
+}\end{lstlisting}
+\textbf{most divisors.cpp}\par
+\addcontentsline{toc}{section}{most divisors.cpp}
+\begin{lstlisting}
+<= 1e2: 60 with 12 divisors
+<= 1e3: 840 with 32 divisors
+<= 1e4: 7560 with 64 divisors
+<= 1e5: 83160 with 128 divisors
+<= 1e6: 720720 with 240 divisors
+<= 1e7: 8648640 with 448 divisors
+<= 1e8: 73513440 with 768 divisors
+<= 1e9: 735134400 with 1344 divisors
+<= 1e10: 6983776800 with 2304 divisors
+<= 1e11: 97772875200 with 4032 divisors
+<= 1e12: 963761198400 with 6720 divisors
+<= 1e13: 9316358251200 with 10752 divisors
+<= 1e14: 97821761637600 with 17280 divisors
+<= 1e15: 866421317361600 with 26880 divisors
+<= 1e16: 8086598962041600 with 41472 divisors
+<= 1e17: 74801040398884800 with 64512 divisors
+<= 1e18: 897612484786617600 with 103680 divisors
+
+//number of primes
+30: 10
+60: 17
+100: 25
+1000: 168
+10000: 1229
+100000: 9592
+1000000: 78498
+10000000: 664579
+\end{lstlisting}
+\textbf{ntt.cpp}\par
+\addcontentsline{toc}{section}{ntt.cpp}
+\begin{lstlisting}
+ 
+inline void fix(ll &x){
+	if (x<0) x+=mod;
+	if (x>=mod) x-=mod;
+}
+ll powmod(ll a, ll b){
+	ll res=1;
+	for (; b; b>>=1, a=a*a%mod) if (b&1) res=res*a%mod;
+	return res;
+}
+ll nCr(int n, int r){
+	if (r<0 || r>n) return 0;
+	return F[n]*I[r]%mod*I[n-r]%mod;
+}
+ 
+void NTT(ll* F, int n, bool inv){
+	int lg=ceil(log2(n));
+	n=1<<lg;
+	//debug2(n, lg)
+	for (int i=0; i<n; i++) rev[i]=(rev[i>>1]>>1) | ((i&1)<<(lg-1));
+	for (int i=0; i<n; i++) if (i<rev[i]) swap(F[i], F[rev[i]]);
+	for (int len=1; len<n; len<<=1){
+		ll wn=powmod(3, (mod-1)/(2*len));
+		if (inv) wn=powmod(wn, mod-2);
+		for (int i=0; i<n; i+=2*len){
+			ll w=1;
+			for (int j=i; j<i+len; j++){
+				ll x=(F[j] + F[j+len]*w)%mod;
+				ll y=(F[j] - F[j+len]*w)%mod;
+				F[j]=x;
+				F[j+len]=y;
+				w=w*wn%mod;
+			}
+		}
+	}
+	if (inv){
+		ll invn=powmod(n, mod-2);
+		for (int i=0; i<n; i++) F[i]=F[i]*invn%mod;
+	}
+}
+ \end{lstlisting}
+\textbf{numbertheory.cpp}\par
+\addcontentsline{toc}{section}{numbertheory.cpp}
+\begin{lstlisting}
+ll _gcd(ll a , ll b)
+{
+	if (a < b) swap(a, b);
+    if(b==0) return a;
+    a%=b;
+    return _gcd(b,a);
+}
+// BIG p : 1000000000000037 , 100000000003s
+ll poww(ll a, ll b, ll md) {
+    return (!b ? 1 : (b & 1 ? a * poww(a * a % md, b / 2, md) % md : poww(a * a % md, b / 2, md) % md));
+}
+
+
+
+
+
+
+
+\end{lstlisting}
+\textbf{ordered\_set.cpp}\par
+\addcontentsline{toc}{section}{ordered\_set.cpp}
+\begin{lstlisting}
+#include<ext/pb_ds/tree_policy.hpp>
+#include<ext/pb_ds/assoc_container.hpp>
+using namespace __gnu_pbds;
+template <class T> using Tree = tree<T , null_type, less<T> , rb_tree_tag , tree_order_statistics_node_update>;
+order_of_key
+find_by_order 
+
+\end{lstlisting}
+\textbf{overload.cpp}\par
+\addcontentsline{toc}{section}{overload.cpp}
+\begin{lstlisting}
+#include <iostream>
+using namespace std;
+
+struct MyInt {
+    int value;
+    MyInt(int v = 0) : value(v) {}
+
+    MyInt operator+(const MyInt& rhs) const { return MyInt(value + rhs.value); }
+    // Same as - * / 
+
+    MyInt& operator++() { ++value; return *this; } // Prefix increment
+    MyInt& operator--() { --value; return *this; } // Prefix decrement
+
+    MyInt& operator+=(const MyInt& rhs) { value += rhs.value; return *this; }
+    // same as -= *= /= %=
+
+    bool operator==(const MyInt& rhs) const { return value == rhs.value; }
+    // Same as != < <= > >=
+
+    MyInt operator&(const MyInt& rhs) const { return MyInt(value & rhs.value); }
+    // Same as | ^ ~
+    
+    MyInt& operator&=(const MyInt& rhs) { value &= rhs.value; return *this; }
+    // Same as |= ^= <<= >>=
+    
+    MyInt operator<<(const int shift) const { return MyInt(value << shift); }
+    MyInt operator>>(const int shift) const { return MyInt(value >> shift); }
+
+    // Address-of operators
+    MyInt* operator&() { return this; }
+    const MyInt* operator&() const { return this; }
+};
+
+int main() {
+    return 0;
+}
+\end{lstlisting}
+\textbf{random.cpp}\par
+\addcontentsline{toc}{section}{random.cpp}
+\begin{lstlisting}
+mt19937 Rnd;
+int Rand(int l, int r)
+{
+    return (Rnd() % (r - l + 1) + l);
+}
+Rnd.seed(time(0));
+
+=== ZOBRIST & STRING HASHING ===
+
+[USE CASE]
+- Checking if two subtrees are isomorphic.
+- Finding if a range [L, R] contains a permutation of [1, K].
+- Substring equality in O(1).
+
+[CODE - ZOBRIST FOR PERMUTATIONS]
+uint64_t val[N], pref[N];
+mt19937_64 rng(chrono::steady_clock::now().time_since_epoch().count());
+
+void init(int n) {
+    for(int i=1; i<=n; i++) val[i] = rng();
+}
+// Range [l, r] is a permutation of [1, r-l+1] if:
+// (pref[r] ^ pref[l-1]) == (val[1] ^ val[2] ^ ... ^ val[r-l+1])\end{lstlisting}
+\textbf{scc.cpp}\par
+\addcontentsline{toc}{section}{scc.cpp}
+\begin{lstlisting}
+void sfd(int v , int c)
+{
+	comp[v] = c ; 
+	for(auto u : radj[v])
+	{
+		if(comp[u] == 0)
+		{
+			sfd(u , c) ; 
+		}
+	}
+}
+
+void dfs(int v)
+{
+	mark[v] = 1 ; 
+	for(auto u : adj[v])
+	{
+		if(mark[u.X] == 0 )
+		{
+			dfs(u.X) ; 
+		}
+	}
+	t.pb(v) ; 
+}
+
+reverse(t.begin() , t.end()) ; 
+for(auto v : t)
+	{
+		if(comp[v] == 0 ) sfd(v , cnt++) ; 
+	}
+\end{lstlisting}
+\textbf{segment\_struct.cpp}\par
+\addcontentsline{toc}{section}{segment\_struct.cpp}
+\begin{lstlisting}
+struct Node {
+    long long sum;
+    long long max_val;
+    Node() {
+        sum = 0;
+        max_val = -1e18;
+    }
+    Node(int val) {
+        sum = val;
+        max_val = val;
+    }
+};
+Node merge(const Node& left, const Node& right) {
+    Node res;
+    res.sum = left.sum + right.sum;
+    res.max_val = max(left.max_val, right.max_val);
+    return res;
+}
+struct SegmentTree {
+    int n;
+    vector<Node> tree;
+    SegmentTree(int size) {
+        n = size;
+        tree.resize(4 * n);
+    }
+    void build(const vector<int>& a, int node, int start, int end) {
+        if (start == end) {
+            tree[node] = Node(a[start]);
+        } else {
+            int mid = (start + end) / 2;
+            build(a, 2 * node, start, mid);
+            build(a, 2 * node + 1, mid + 1, end);
+            tree[node] = merge(tree[2 * node], tree[2 * node + 1]);
+        }
+    }
+    void build(const vector<int>& a) {
+        build(a, 1, 0, n - 1);
+    }
+    void update(int node, int start, int end, int idx, int val) {
+        if (start == end) {
+            tree[node] = Node(val);
+        } else {
+            int mid = (start + end) / 2;
+            if (start <= idx && idx <= mid) {
+                update(2 * node, start, mid, idx, val);
+            } else {
+                update(2 * node + 1, mid + 1, end, idx, val);
+            }
+            tree[node] = merge(tree[2 * node], tree[2 * node + 1]);
+        }
+    }
+    Node query(int node, int start, int end, int l, int r) {
+        if (r < start || end < l) return Node();
+        if (l <= start && end <= r) return tree[node];
+        int mid = (start + end) / 2;
+        Node p1 = query(2 * node, start, mid, l, r);
+        Node p2 = query(2 * node + 1, mid + 1, end, l, r);
+        return merge(p1, p2);
+    }
+};
+\end{lstlisting}
+\textbf{set intersection.cpp}\par
+\addcontentsline{toc}{section}{set intersection.cpp}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+
+int main () {
+  int first[] = {5,10,15,20,25}; // Should be sorted
+  int second[] = {10, 20, 30, 40, 50}; // Should be sorted
+  std::vector<int> v(10);                      // 0  0  0  0  0  0  0  0  0  0
+  std::vector<int>::iterator it;
+
+  it=std::set_intersection (first, first+5, second, second+5, v.begin()); // 10 20 0  0  0  0  0  0  0  0
+  v.resize(it-v.begin());                      // 10 20
+  return 0;
+}
+\end{lstlisting}
+\textbf{simluated\_annealing.cpp}\par
+\addcontentsline{toc}{section}{simluated\_annealing.cpp}
+\begin{lstlisting}
+=== SIMULATED ANNEALING ===
+
+[SOLVING STRATEGY]
+1. Start with a random state and a high Temperature (T).
+2. Randomly modify the state (swap, move, etc.).
+3. If the new state is better, accept it.
+4. If it's worse, accept it with probability: exp((old_val - new_val) / T).
+5. Gradually decrease T (Cooling).
+
+[CODE]
+double T = 1e6, cooling = 0.9999;
+auto get_val = [&]() { /* Calculate cost */ };
+while (T > 1e-9) {
+    // 1. Modify state
+    double cur = get_val();
+    if (cur < best || exp((best - cur) / T) > (double)rand() / RAND_MAX) {
+        best = cur;
+    } else { /* Rollback */ }
+    T *= cooling;
+    if (clock() / (double)CLOCKS_PER_SEC > 1.9) break; // Time safety
+}\end{lstlisting}
+\textbf{small\_encloseing\_circle.cpp}\par
+\addcontentsline{toc}{section}{small\_encloseing\_circle.cpp}
+\begin{lstlisting}
+#include <bits/stdc++.h>
+using namespace std;
+
+struct Pt { double x, y; };
+vector<Pt> p;
+Pt O;
+double R2;
+
+double d2(Pt a, Pt b) {
+    return (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y);
+}
+
+Pt get_c(Pt a, Pt b, Pt c) {
+    double a1 = b.x - a.x, b1 = b.y - a.y, c1 = (a1 * a1 + b1 * b1) / 2;
+    double a2 = c.x - a.x, b2 = c.y - a.y, c2 = (a2 * a2 + b2 * b2) / 2;
+    double d = a1 * b2 - a2 * b1;
+    return {a.x + (c1 * b2 - c2 * b1) / d, a.y + (a1 * c2 - a2 * c1) / d};
+}
+
+void solve() {
+    int n = p.size();
+    mt19937 rng(time(0));
+    shuffle(p.begin(), p.end(), rng);
+
+    O = p[0];
+    R2 = 0;
+
+    for (int i = 1; i < n; i++) {
+        if (d2(O, p[i]) > R2 + 1e-9) {
+            O = p[i]; R2 = 0;
+            for (int j = 0; j < i; j++) {
+                if (d2(O, p[j]) > R2 + 1e-9) {
+                    O = {(p[i].x + p[j].x) / 2.0, (p[i].y + p[j].y) / 2.0};
+                    R2 = d2(O, p[i]);
+                    for (int k = 0; k < j; k++) {
+                        if (d2(O, p[k]) > R2 + 1e-9) {
+                            O = get_c(p[i], p[j], p[k]);
+                            R2 = d2(O, p[i]);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}\end{lstlisting}
+\textbf{sqrt\_moving\_l\_r.cpp}\par
+\addcontentsline{toc}{section}{sqrt\_moving\_l\_r.cpp}
+\begin{lstlisting}
+// Make a vec of <l, r> and run this sort on it. Also after that move the in_l and in_r towards the sorted l, r.
+bool cmp(int a, int b) {
+	int l1 = l[a], r1 = r[a];
+	int l2 = l[b], r2 = r[b];
+	if(l1 / sq != l2 / sq) {
+		return (l1 / sq) < (l2 / sq);
+	}
+	l1 /= sq;
+	if(l1 % 2) return r2 < r1;
+	return r1 < r2;
+}
+\end{lstlisting}
+\textbf{sqrttree.cpp}\par
+\addcontentsline{toc}{section}{sqrttree.cpp}
+\begin{lstlisting}
+=== SQRT TREE ===
+
+[EXPLANATION]
+A data structure that performs range queries on an associative operation in O(1) time with O(N log log N) preprocessing. Unlike Sparse Table, it works for any associative operation (like Addition or Matrix Multiplication), not just idempotent ones. 
+It recursively divides the array into sqrt(N) blocks. For a query [L, R]:
+1. If L and R are in different blocks: result = Suff[L] op Between(blockL+1, blockR-1) op Pref[R].
+2. If L and R are in the same block: recurse into that block.
+
+[USE CASES]
+- O(1) Range Sum/Product/GCD queries where updates are rare or non-existent.
+- When Sparse Table memory is too high (Sparse Table is O(N log N)).
+- Operations that are associative but NOT idempotent (where Sparse Table fails).
+
+[SOLVING STRATEGY]
+1. Use a power-of-two size N = 2^k for easier block management.
+2. Precompute the "Layer" where two indices i and j first belong to different blocks using bit manipulation: `31 - __builtin_clz(clz_layer[i] ^ clz_layer[j])`.
+3. 'pref' and 'suff' arrays store prefix/suffix ops within blocks at each level.
+4. 'btwn' stores the result of range ops between full blocks.
+
+[CODE]
+const int K = 20;
+const int N = 1 << K;
+int n, a[N], lg[N], clz[N];
+int pref[5][N], suff[5][N], btwn[5][N];
+
+int op(int x, int y) { return x + y; } // Change to min, gcd, etc.
+
+void build(int lay, int l, int r) {
+    if (l + 1 >= r) return;
+    int b = 1 << ((lg[r - l] + 1) >> 1);
+    for (int i = l; i < r; i += b) {
+        int rb = min(i + b, r);
+        pref[lay][i] = a[i];
+        for (int j = i + 1; j < rb; j++) pref[lay][j] = op(pref[lay][j - 1], a[j]);
+        suff[lay][rb - 1] = a[rb - 1];
+        for (int j = rb - 2; j >= i; j--) suff[lay][j] = op(a[j], suff[lay][j + 1]);
+        build(lay + 1, i, rb);
+    }
+    int cnt = (r - l) / b;
+    for (int i = 0; i < cnt; i++) {
+        int cur = 0;
+        for (int j = i; j < cnt; j++) {
+            int val = suff[lay][l + j * b];
+            cur = (i == j) ? val : op(cur, val);
+            btwn[lay][l + i * cnt + j] = cur;
+        }
+    }
+}
+
+int qry(int l, int r) {
+    if (l == r) return a[l];
+    if (l + 1 == r) return op(a[l], a[r]);
+    int lay = clz[lg[l ^ r]];
+    int b = 1 << ((lg[n] + 1) >> 1); // Simplified for top level
+    // In practice, use bit tricks or precompute the specific 'b' per layer
+    int L = l >> (K - (1 << lay)), R = r >> (K - (1 << lay)); 
+    // This is the standard O(1) indexing logic:
+    int ly = 0;
+    while ( (l >> (lg[n] >> (ly))) == (r >> (lg[n] >> (ly))) ) ly++;
+    int sz = lg[n] >> ly;
+    int b_sz = 1 << (sz >> 1);
+    int b_l = l >> (sz >> 1), b_r = r >> (sz >> 1);
+    int res = suff[ly][l];
+    if (b_r - b_l > 1) {
+        int m = (l >> sz) << sz;
+        int cnt = 1 << (sz - (sz >> 1));
+        res = op(res, btwn[ly][m + (b_l + 1) * cnt + (b_r - 1)]);
+    }
+    return op(res, pref[ly][r]);
+}
+
+void clr(int m) {
+    n = 1; while (n < m) n <<= 1;
+    for (int i = 2; i <= n; i++) lg[i] = lg[i / 2] + 1;
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < 5; j++) pref[j][i] = suff[j][i] = btwn[j][i] = 0;
+    }
+}\end{lstlisting}
+\textbf{temp.cpp}\par
+\addcontentsline{toc}{section}{temp.cpp}
+\begin{lstlisting}
+#pragma GCC optimize("Ofast,unroll-loops,fast-math")
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll ;
+#define pll pair<ll , ll >
+#define X   first
+#define Y   second
+#define mp  make_pair
+#define pii pair<int , int>
+#define file_io freopen("input.txt", "r", stdin);freopen("output.txt", "w", stdout);
+#define migmig ios::sync_with_stdio(false);cin.tie(0);cout.tie(0);
+#define pb push_back
+// BIG p : 1000000000000037 , 100000000003
+ll poww(ll a, ll b, ll md) {
+    return (!b ? 1 : (b & 1 ? a * poww(a * a % md, b / 2, md) % md : poww(a * a % md, b / 2, md) % md));
+}
+const int maxn = 1000*100+5 ;
+const ll inf = 9223372036854775807 ;
+const ll mod = 1e9 + 7 ;
+const int lg = 20 ;
+
+int main()
+{
+	migmig ;
+
+}
+
+
+
+
+
+
+
+
+
+\end{lstlisting}
+\textbf{token.cpp}\par
+\addcontentsline{toc}{section}{token.cpp}
+\begin{lstlisting}
+vector<string> token(string& s, string& del)
+{
+    vector<string> ans; 
+    int start = 0, last = 0;
+    while ((last = s.find_first_of(del, start)) != string::npos) 
+	{
+        if (last != start) 
+            ans.pb(s.substr(start, last - start));
+        start = last + 1;                  
+    }
+    if (start != s.length()) 
+        ans.pb(s.substr(start));
+    return ans;
+}
+int main()
+{
+    string inp = "Hello,World;This|is.GeeksForGeeks pam";
+    string del = ",;.| ";
+    vector<string> ans = token(inp, del);
+}
+\end{lstlisting}
+\textbf{virtual\_tree.cpp}\par
+\addcontentsline{toc}{section}{virtual\_tree.cpp}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+
+const int N = 3e5 + 9;
+
+vector<int> g[N];
+int par[N][20], dep[N], sz[N], st[N], en[N], T;
+void dfs(int u, int pre) {
+  par[u][0] = pre;
+  dep[u] = dep[pre] + 1;
+  sz[u] = 1;
+  st[u] = ++T;
+  for (int i = 1; i <= 18; i++) par[u][i] = par[par[u][i - 1]][i - 1];
+  for (auto v : g[u]) {
+    if (v == pre) continue;
+    dfs(v, u);
+    sz[u] += sz[v];
+  }
+  en[u] = T;
+}
+int lca(int u, int v) {
+  if (dep[u] < dep[v]) swap(u, v);
+  for (int k = 18; k >= 0; k--) if (dep[par[u][k]] >= dep[v]) u = par[u][k];
+  if (u == v) return u;
+  for (int k = 18; k >= 0; k--) if (par[u][k] != par[v][k]) u = par[u][k], v = par[v][k];
+  return par[u][0];
+}
+int kth(int u, int k) {
+  for (int i = 0; i <= 18; i++) if (k & (1 << i)) u = par[u][i];
+  return u;
+}
+int dist(int u, int v) {
+  int lc = lca(u, v);
+  return dep[u] + dep[v] - 2 * dep[lc];
+}
+int isanc(int u, int v) {
+  return (st[u] <= st[v]) && (en[v] <= en[u]);
+}
+vector<int> t[N];
+// given specific nodes, construct a compressed directed tree with these vertices(if needed some other nodes included)
+// returns the nodes of the tree
+// nodes.front() is the root
+// t[] is the specific tree
+vector<int> buildtree(vector<int> v) {
+  // sort by entry time
+  sort(v.begin(), v.end(), [](int x, int y) {
+    return st[x] < st[y];
+  });
+  // finding all the ancestors, there are few of them
+  int s = v.size();
+  for (int i = 0; i < s - 1; i++) {
+    int lc = lca(v[i], v[i + 1]);
+    v.push_back(lc);
+  }
+  // removing duplicated nodes
+  sort(v.begin(), v.end());
+  v.erase(unique(v.begin(), v.end()), v.end());
+  // again sort by entry time
+  sort(v.begin(), v.end(), [](int x, int y) {
+    return st[x] < st[y];
+  });
+  stack<int> st;
+  st.push(v[0]);
+  for (int i = 1; i < v.size(); i++) {
+    while (!isanc(st.top(), v[i])) st.pop();
+    t[st.top()].push_back(v[i]);
+    st.push(v[i]);
+  }
+  return v;
+}
+int ans;
+int imp[N];
+int yo(int u) {
+  vector<int> nw;
+  for (auto v : t[u]) nw.push_back(yo(v));
+  if (imp[u]) {
+    for (auto x : nw) if (x) ans++;
+    return 1;
+  } else {
+    int cnt = 0;
+    for (auto x : nw) cnt += x > 0;
+    if (cnt > 1) {
+      ans++;
+      return 0;
+    }
+    return cnt;
+  }
+}
+int32_t main() {
+  ios_base::sync_with_stdio(0);
+  cin.tie(0);
+  int i, j, k, n, m, q, u, v;
+  cin >> n;
+  for (i = 1; i < n; i++) cin >> u >> v, g[u].push_back(v), g[v].push_back(u);
+  dfs(1, 0);
+  cin >> q;
+  while (q--) {
+    cin >> k;
+    vector<int> v;
+    for (i = 0; i < k; i++) cin >> m, v.push_back(m), imp[m] = 1;
+    int fl = 1;
+    for (auto x : v) if (imp[par[x][0]]) fl = 0;
+    ans = 0;
+    vector<int> nodes;
+    if (fl) nodes = buildtree(v);
+    if (fl) yo(nodes.front());
+    if (!fl) ans = -1;
+    cout << ans << '\n';
+    // clear the tree
+    for (auto x : nodes) t[x].clear();
+    for (auto x : v) imp[x] = 0;
+  }
+  return 0;
+}
+// https://codeforces.com/contest/613/problem/D\end{lstlisting}
+
+\end{multicols*}
+\end{document}

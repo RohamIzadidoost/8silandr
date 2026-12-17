@@ -20,7 +20,7 @@ void dfs(int v)
 			dfs(u);
 	topol.pb(v);
 }
- 
+
 void sfd(int v)
 {
 	visited[v] = 1;

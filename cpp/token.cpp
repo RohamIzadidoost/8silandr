@@ -1,4 +1,3 @@
-
 vector<string> token(string& s, string& del)
 {
     vector<string> ans; 
@@ -13,7 +12,6 @@ vector<string> token(string& s, string& del)
         ans.pb(s.substr(start));
     return ans;
 }
-
 int main()
 {
     string inp = "Hello,World;This|is.GeeksForGeeks pam";
