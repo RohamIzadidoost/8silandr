@@ -6,8 +6,10 @@
 
 [Template and Setup]
 temp.cpp	Template
+pragmas.cpp	Pragmas
 debug.cpp	Stress Testing (Generator + Script)
 random.cpp	Random, Zobrist Hashing, Safe Hash Map
+hashmap.cpp	Anti-hack Hash (ints and pairs)
 STL.cpp	STL Tricks
 ordered_set.cpp	Ordered Set (PBDS)
 heap.cpp	Priority Queue
@@ -19,8 +21,11 @@ imp.py	Python I/O
 
 [Data Structures]
 dsu.cpp	DSU (Union-Find)
+dsu_bipartite.cpp	DSU Bipartite with Rollback
 segment_struct.cpp	Segment Tree (Generic Node)
 lazy_segtree.cpp	Lazy Segment Tree
+segtree_variants.cpp	Iterative Segtree, Range-Update Point-Query, Sparse Table, Sqrt Decomp
+dynamic_segtree.cpp	Dynamic (Sparse) Lazy Segment Tree
 treap.cpp	Implicit Treap
 fenwickpro.cpp	Fenwick: Range Add, Range Sum
 fen2d.cpp	2D Fenwick (Sparse)
@@ -32,6 +37,7 @@ MO's algo.cpp	Mo's Algorithm
 sqrt_moving_l_r.cpp	Mo's Order (Odd-Even Trick)
 
 [Graph]
+graph_basics.cpp	Floyd, Bellman-Ford, Kruskal, Prim
 dijkstra.cpp	Dijkstra (+ 0-1 BFS note)
 lca.cpp	LCA (Binary Lifting)
 scc.cpp	Strongly Connected Components
@@ -48,6 +54,7 @@ game.cpp	Games on Graphs, Sprague-Grundy
 
 [Strings]
 hash.cpp	Polynomial Hash
+segtree_hash.cpp	Segment Tree Hash (Range Assign)
 z_function.cpp	Z-Function
 kmp.cpp	KMP / Prefix Function
 manacher.cpp	Manacher
@@ -58,6 +65,7 @@ sam.cpp	Suffix Automaton, Palindromic Tree
 [Dynamic Programming]
 dp_opt.cpp	DP Optimizations
 aliens.cpp	Aliens Trick (WQS Binary Search)
+lis.cpp	LIS (n log n)
 Convex hull trick.cpp	Convex Hull Trick (Deque)
 SOS.cpp	Subset Sum over Masks
 largest_zero_submatrix.cpp	Largest Zero Submatrix
@@ -71,7 +79,7 @@ mobius.cpp	M\"obius Inversion
 most divisors.cpp	Highly Composite Numbers, Prime Counts
 catalan.cpp	Catalan Numbers
 burnside.cpp	Burnside and P\'olya
-matrice.cpp	Matrix Exponentiation
+matrix.cpp	Matrix (any size, pow)
 gauss.cpp	Gauss Elimination, Determinant
 fft.cpp	FFT and NTT (conv, convMod)
 fwht.cpp	FWHT and FFT Applications
