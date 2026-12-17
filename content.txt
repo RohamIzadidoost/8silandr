@@ -20,6 +20,8 @@ imp.py	Python I/O
 [Data Structures]
 dsu.cpp	DSU (Union-Find)
 segment_struct.cpp	Segment Tree (Generic Node)
+lazy_segtree.cpp	Lazy Segment Tree
+treap.cpp	Implicit Treap
 fenwickpro.cpp	Fenwick: Range Add, Range Sum
 fen2d.cpp	2D Fenwick (Sparse)
 sqrttree.cpp	Sqrt Tree idea + Disjoint Sparse Table
@@ -34,9 +36,11 @@ dijkstra.cpp	Dijkstra (+ 0-1 BFS note)
 lca.cpp	LCA (Binary Lifting)
 scc.cpp	Strongly Connected Components
 2sat.cpp	2-SAT
+bridges.cpp	Bridges, Cut Vertices, Biconnected Comps
 eularian tour.cpp	Eulerian Tour
 dinitz.cpp	Dinic Max Flow
 mcmf.cpp	Min Cost Max Flow
+matching.cpp	Hopcroft-Karp, Hungarian
 hld.cpp	Heavy-Light Decomposition
 centroid.cpp	Centroid Decomposition
 Count_graphts.cpp	Counting Graphs, Pr\"ufer, Matrix-Tree
@@ -49,6 +53,7 @@ kmp.cpp	KMP / Prefix Function
 manacher.cpp	Manacher
 ahoo.cpp	Aho-Corasick
 SuffixArray.cpp	Suffix Array and LCP
+sam.cpp	Suffix Automaton, Palindromic Tree
 
 [Dynamic Programming]
 dp_opt.cpp	DP Optimizations
@@ -60,20 +65,22 @@ largest_zero_submatrix.cpp	Largest Zero Submatrix
 numbertheory.cpp	GCD and Modular Power
 crt.cpp	Extended GCD, Inverse, CRT
 miller_rabin.cpp	Miller-Rabin and Pollard Rho
+modmath.cpp	Phi, BSGS, Mod Sqrt, Lucas, Berlekamp-Massey
 mobius.cpp	M\"obius Inversion
 most divisors.cpp	Highly Composite Numbers, Prime Counts
 catalan.cpp	Catalan Numbers
 burnside.cpp	Burnside and P\'olya
 matrice.cpp	Matrix Exponentiation
+gauss.cpp	Gauss Elimination, Determinant
 fft.cpp	FFT and NTT (conv, convMod)
 fwht.cpp	FWHT and FFT Applications
 simluated_annealing.cpp	Simulated Annealing
 
 [Geometry]
 lib.cpp	Integer Geometry Library
-Geo.cpp	KACTL Point, Angle, Segment Intersection, Planar Faces
+Geo.cpp	KACTL Point, Angle, Segment Intersection
 Geometry.cpp	Polygon Area, Point in Triangle, Formulas
-convexhull.cpp	Convex Hull (Graham)
+geo2.cpp	Segment Dist, Poly Cut, MEC, Closest Pair, Calipers, Half-planes
 convex_hull.cpp	Convex Hull (Upper/Lower, Extreme Point)
 circle.cpp	Circle-Circle Intersection and Area
 circle-line.cpp	Circle-Line Intersection

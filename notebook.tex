@@ -1,6 +1,6 @@
 \documentclass[10pt]{extarticle}
 % ICPC team notebook: landscape A4, 3 columns, max 25 pages.
-\usepackage[a4paper,landscape,margin=0.8cm,top=1.2cm,bottom=0.8cm,headsep=0.25cm,headheight=0.4cm]{geometry}
+\usepackage[a4paper,landscape,margin=0.6cm,top=1.0cm,bottom=0.6cm,headsep=0.2cm,headheight=0.4cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
@@ -29,7 +29,7 @@
 \titleformat{\subsection}{\small\bfseries\sffamily}{\thesubsection}{0.5em}{}
 \titlespacing*{\subsection}{0pt}{0.4em}{0.15em}
 
-\setlength{\columnsep}{0.4cm}
+\setlength{\columnsep}{0.3cm}
 \setlength{\columnseprule}{0.3pt}
 \setlength{\parindent}{0pt}
 
@@ -37,7 +37,7 @@
 \definecolor{kw}{RGB}{0,0,160}
 \definecolor{cm}{RGB}{0,110,0}
 \lstdefinestyle{base}{
-  basicstyle=\ttfamily\footnotesize,
+  basicstyle=\ttfamily\fontsize{8}{8.8}\selectfont,   % 8pt code, tight leading
   keywordstyle=\color{kw}\bfseries,
   commentstyle=\color{cm},
   stringstyle=\color{black},
