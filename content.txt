@@ -79,7 +79,6 @@ crt.cpp	Extended GCD, Inverse, CRT
 mobius.cpp	M\"obius Inversion
 most divisors.cpp	Highly Composite Numbers, Prime Counts
 catalan.cpp	Catalan Numbers
-burnside.cpp	Burnside and P\'olya
 matrix.cpp	Matrix (any size, pow)
 gauss.cpp	Gauss Elimination, Determinant
 fft.cpp	FFT and NTT (conv, convMod)
@@ -93,5 +92,3 @@ random_tricks.cpp	Sum/XOR Hashing, Sampling, Freivalds, Tree Hash, Color Coding,
 geometry.cpp	Point, Lines, Segments, Polygons, Angle Sort
 convex.cpp	Convex Hull, Calipers, Minkowski, Closest Pair, Half-planes
 circles.cpp	Circles, Tangents, MEC, inCircle, Areas
-bulldozer.cpp	Rotating Sweep Line (Bulldozer): Min Triangle
-delaunay.cpp	Delaunay Triangulation (Bowyer-Watson)
