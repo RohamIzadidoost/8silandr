@@ -7,6 +7,7 @@
 
 [Template and Setup]
 temp.cpp	Template
+pragmas.cpp	Pragmas
 debug.cpp	Stress Testing (Generator + Script)
 random.cpp	Random, Zobrist Hashing, Safe Hash Map
 STL.cpp	STL Tricks

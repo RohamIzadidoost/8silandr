@@ -25,7 +25,7 @@ see git history for the old text.
 
 ## Removed by the team (not needed in the notebook)
 
-pragmas.cpp, hashmap.cpp, coordinate_compression.cpp, dsu.cpp,
+hashmap.cpp, coordinate_compression.cpp, dsu.cpp,
 segment_struct.cpp, lazy_segtree.cpp, dynamic_segtree.cpp, fenwick_bit.cpp,
 kruskal_mst.cpp, topo_sort.cpp, dijkstra.cpp, grid_bfs.cpp, scc.cpp,
 dsu_on_tree.cpp, knapsack_binary_splitting.cpp, Count_graphts.cpp
