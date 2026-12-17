@@ -1,6 +1,3 @@
-#include <iostream>
-using namespace std;
-
 struct MyInt {
     int value;
     MyInt(int v = 0) : value(v) {}
@@ -30,7 +27,3 @@ struct MyInt {
     MyInt* operator&() { return this; }
     const MyInt* operator&() const { return this; }
 };
-
-int main() {
-    return 0;
-}

@@ -12,9 +12,5 @@ vector<string> token(string& s, string& del)
         ans.pb(s.substr(start));
     return ans;
 }
-int main()
-{
-    string inp = "Hello,World;This|is.GeeksForGeeks pam";
-    string del = ",;.| ";
-    vector<string> ans = token(inp, del);
-}
+// token("a,b;c d", ",; ") -> {"a", "b", "c", "d"}
+// (empty pieces skipped). One char: getline(ss, x, ',').

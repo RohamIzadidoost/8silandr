@@ -1,6 +1,3 @@
-#include<bits/stdc++.h>
-using namespace std;
-
 const int N = 42;
 
 int g[N][N];
@@ -33,34 +30,6 @@ int max_clique (int n) {
   BronKerbosch(n, 0, (1LL << n) - 1, 0);
   return res;
 }
-int32_t main() {
-  ios_base::sync_with_stdio(0);
-  cin.tie(0);
-
-  map<string, int> mp;
-  set<int>se;
-  int n, m;
-  cin >> n >> m;
-  for (int i = 1; i <= n + 1; i++) {
-    int ty;
-    if (i <= n) cin >> ty;
-    if (ty == 1 || i > n) {
-      for (auto x : se) for (auto y : se) g[x][y] = 1, g[y][x] = 1;
-      se.clear();
-    } else {
-      string s;
-      cin >> s;
-      if (mp.find(s) == mp.end()) {
-        mp[s];
-        mp[s] = mp.size();
-      }
-      int p = mp[s];
-      se.insert(p);
-    }
-  }
-  for (int i = 1; i <= m; i++) for (int j = 1; j <= m; j++) g[i][j] = !g[i][j];
-  for (int i = 1; i <= m; i++) g[i][i] = 0;
-  cout << max_clique(m) << '\n';
-  return 0;
-}
-// https://codeforces.com/contest/1105/problem/E
+/* USAGE: g[i][j] = 1 (1-indexed, n <= 42), max_clique(n).
+   Max independent set = max clique of the complement.
+   (e.g. CF 1105E) */
