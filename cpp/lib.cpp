@@ -177,6 +177,34 @@ struct Circle {
 
     Circle() {}
     Circle(P c, ll r) : c(c), r(r) {}
+    // Circumcircle of 3 points. WARNING: center and r are ROUNDED to integers
+    // (P and r are ll): exact only if the circumcenter is a lattice point.
+    Circle(P a, P b, P c) {
+        double x1 = a.x, y1 = a.y;
+        double x2 = b.x, y2 = b.y;
+        double x3 = c.x, y3 = c.y;
+
+        // D is the denominator. If D is 0, points are collinear.
+        double D = 2 * (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2));
+        
+        if (abs(D) < 1e-9) {
+            // Handle collinear points: Center at infinity or invalid
+            this->c = {0, 0};
+            this->r = -1; 
+            return;
+        }
+
+        double ux = ((x1 * x1 + y1 * y1) * (y2 - y3) + 
+                     (x2 * x2 + y2 * y2) * (y3 - y1) + 
+                     (x3 * x3 + y3 * y3) * (y1 - y2)) / D;
+                     
+        double uy = ((x1 * x1 + y1 * y1) * (x3 - x2) + 
+                     (x2 * x2 + y2 * y2) * (x1 - x3) + 
+                     (x3 * x3 + y3 * y3) * (x2 - x1)) / D;
+
+        this->c = {(long long)round(ux), (long long)round(uy)};
+        this->r = (long long)round(sqrt((ux - x1) * (ux - x1) + (uy - y1) * (uy - y1)));
+    }
 
     bool contains(const P& p) const {
         ll dx = p.x - c.x;

@@ -2,7 +2,7 @@
 import os
 import re
 import subprocess
-code_dir = "./"
+code_dir = "./cpp"
 title = "8silandr ICPC Team Notebook"
 
 def get_sections():
@@ -53,7 +53,7 @@ build_dir = "_build"
 ascii_map = {
     '\u03bc': 'mu', '\u00d6': 'O', '\u00f6': 'o', '\u00fc': 'u', '\u00f3': 'o',
     '\u2264': '<=', '\u2265': '>=', '\u221a': 'sqrt', '\uff01': '!', '\u00a0': ' ',
-    '\u00d7': 'x', '\u2192': '->', '\u2018': "'", '\u2019': "'", '\u201c': '"', '\u201d': '"',
+    '\u00d7': 'x', '\u2261': '==', '\u2260': '!=', '\u2248': '~', '\u2192': '->', '\u2018': "'", '\u2019': "'", '\u201c': '"', '\u201d': '"',
 }
 
 def sanitized_copy(filename):

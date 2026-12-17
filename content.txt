@@ -1,8 +1,9 @@
-# Notebook table of contents, read by pdgen.py.
+# Notebook table of contents, read by pdgen.py. Files live in cpp/.
 # [Section name] starts a section; each following line is
 #   <filename><TAB><subsection title>
 # (filenames may contain spaces, so the TAB is required).
 # Lines starting with '#' are comments.
+# "[alt]" = a second implementation of something already above it: keep one of them.
 
 [Template and Setup]
 temp.cpp	Template
@@ -11,13 +12,16 @@ debug.cpp	Stress Testing (Generator + Script)
 random.cpp	Random, Zobrist Hashing, Safe Hash Map
 hashmap.cpp	Anti-hack Hash (ints and pairs)
 STL.cpp	STL Tricks
+string_methods_ref.cpp	std::string Quick Reference
 ordered_set.cpp	Ordered Set (PBDS)
 heap.cpp	Priority Queue
 overload.cpp	Operator Overloading
 set intersection.cpp	Set Intersection
-imp.cpp	C++ I/O and Strings
+coordinate_compression.cpp	Coordinate Compression
+Imp.cpp	C++ I/O and Strings
 token.cpp	Tokenizer
-imp.py	Python I/O
+impy.cpp	Python I/O
+bigint.cpp	ModInt and BigInt
 
 [Data Structures]
 dsu.cpp	DSU (Union-Find)
@@ -25,30 +29,51 @@ dsu_bipartite.cpp	DSU Bipartite with Rollback
 segment_struct.cpp	Segment Tree (Generic Node)
 lazy_segtree.cpp	Lazy Segment Tree
 segtree_variants.cpp	Iterative Segtree, Range-Update Point-Query, Sparse Table, Sqrt Decomp
+iterative_segment.cpp	Iterative Segment Tree (Max) [alt]
+sparse_table.cpp	Sparse Table [alt]
+sqrt_decom.cpp	Sqrt Decomposition (Range Add, Range Sum) [alt]
 dynamic_segtree.cpp	Dynamic (Sparse) Lazy Segment Tree
 treap.cpp	Implicit Treap
 fenwickpro.cpp	Fenwick: Range Add, Range Sum
-fen2d.cpp	2D Fenwick (Sparse)
+fenwick_bit.cpp	Fenwick (BIT struct, kth)
+fen2d.cpp	2D Fenwick
 sqrttree.cpp	Sqrt Tree idea + Disjoint Sparse Table
-max_xor_subset.cp	XOR Basis
+monotonic_queue.cpp	Monotonic Queue (Sliding Window Min)
+max_xor_subset.cpp	XOR Basis
 mex.cpp	Range MEX (Persistent Segment Tree)
 dynamic_connectivity.cpp	Offline Dynamic Connectivity
 MO's algo.cpp	Mo's Algorithm
-sqrt_moving_l_r.cpp	Mo's Order (Odd-Even Trick)
 
 [Graph]
 graph_basics.cpp	Floyd, Bellman-Ford, Kruskal, Prim
+floyd_warshall.cpp	Floyd-Warshall [alt]
+bellman_ford.cpp	Bellman-Ford, -INF, Negative Cycle
+kruskal_mst.cpp	DSU + Kruskal (struct) [alt]
+topo_sort.cpp	Topological Sort (Kahn)
 dijkstra.cpp	Dijkstra (+ 0-1 BFS note)
+grid_bfs.cpp	Multi-Source Grid BFS + Path
+grid_directional_dijkstra.cpp	Grid Dijkstra with Direction (Turn Costs)
 lca.cpp	LCA (Binary Lifting)
+lca_binary_lifting.cpp	LCA, K-th Ancestor, Distance [alt]
+virtual_tree.cpp	Virtual (Auxiliary) Tree
 scc.cpp	Strongly Connected Components
 2sat.cpp	2-SAT
 bridges.cpp	Bridges, Cut Vertices, Biconnected Comps
+tarjan_bridges.cpp	Tarjan Bridges and Cut Vertices [alt]
 eularian tour.cpp	Eulerian Tour
+eulerian_path.cpp	Eulerian Path/Circuit (Iterative Hierholzer) [alt]
 dinitz.cpp	Dinic Max Flow
+dinic.cpp	Dinic Max Flow + Min Cut (struct) [alt]
 mcmf.cpp	Min Cost Max Flow
+mcmf_johnson.cpp	MCMF (Johnson Potentials, Limits) [alt]
 matching.cpp	Hopcroft-Karp, Hungarian
+MMbipartiteWeightless.cpp	Kuhn Bipartite Matching [alt]
+max_clique.cpp	Max Clique (Bron-Kerbosch)
 hld.cpp	Heavy-Light Decomposition
-centroid.cpp	Centroid Decomposition
+centroid_decomp.cpp	Centroid Decomposition
+centroid.cpp	Centroid Decomposition (Level Labels) [alt]
+dsu_on_tree.cpp	DSU on Tree (Sack)
+rerooting_tree_dp.cpp	Rerooting Tree DP
 Count_graphts.cpp	Counting Graphs, Pr\"ufer, Matrix-Tree
 game.cpp	Games on Graphs, Sprague-Grundy
 
@@ -59,13 +84,14 @@ z_function.cpp	Z-Function
 kmp.cpp	KMP / Prefix Function
 manacher.cpp	Manacher
 ahoo.cpp	Aho-Corasick
-SuffixArray.cpp	Suffix Array and LCP
+SuffixArray.cpp	Suffix Array, LCP, Applications (+ SAM)
 sam.cpp	Suffix Automaton, Palindromic Tree
 
 [Dynamic Programming]
 dp_opt.cpp	DP Optimizations
 aliens.cpp	Aliens Trick (WQS Binary Search)
 lis.cpp	LIS (n log n)
+knapsack_binary_splitting.cpp	Bounded Knapsack (Binary Splitting)
 Convex hull trick.cpp	Convex Hull Trick (Deque)
 SOS.cpp	Subset Sum over Masks
 largest_zero_submatrix.cpp	Largest Zero Submatrix
@@ -82,6 +108,8 @@ burnside.cpp	Burnside and P\'olya
 matrix.cpp	Matrix (any size, pow)
 gauss.cpp	Gauss Elimination, Determinant
 fft.cpp	FFT and NTT (conv, convMod)
+ntt.cpp	NTT (array version) [alt]
+ntt_poly_product.cpp	Product of Many Polynomials (NTT + PQ)
 fwht.cpp	FWHT and FFT Applications
 simluated_annealing.cpp	Simulated Annealing
 
@@ -90,7 +118,12 @@ lib.cpp	Integer Geometry Library
 Geo.cpp	KACTL Point, Angle, Segment Intersection
 Geometry.cpp	Polygon Area, Point in Triangle, Formulas
 geo2.cpp	Segment Dist, Poly Cut, MEC, Closest Pair, Calipers, Half-planes
+closest_pair.cpp	Closest Pair (Sweep + Set) [alt]
+min_enclosing_circle.cpp	Minimum Enclosing Circle (Welzl) [alt]
 convex_hull.cpp	Convex Hull (Upper/Lower, Extreme Point)
+convexhull.cpp	Convex Hull (Graham) [alt]
+bulldozer.cpp	Rotating Sweep Line (Bulldozer): Min Triangle
+delaunay.cpp	Delaunay Triangulation (Bowyer-Watson)
 circle.cpp	Circle-Circle Intersection and Area
 circle-line.cpp	Circle-Line Intersection
 point in circle.cpp	Point in Circumcircle
