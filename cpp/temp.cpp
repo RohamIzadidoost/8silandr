@@ -12,6 +12,8 @@ typedef long long ll ;
 #define file_io freopen("input.txt", "r", stdin);freopen("output.txt", "w", stdout);
 #define migmig ios::sync_with_stdio(false);cin.tie(0);cout.tie(0);
 #define pb push_back
+#define sz(x) ((int)(x).size())
+#define all(x) (x).begin(), (x).end()
 // BIG p : 1000000000000037 , 100000000003
 ll poww(ll a , ll b , ll md){
     ll r = 1 ; a %= md ;
@@ -20,6 +22,7 @@ ll poww(ll a , ll b , ll md){
 }
 const int maxn = 1000*100+5 ;
 const ll inf = 9223372036854775807 ;
+const ll INF = 1e16 ; // graph snippets (safe to add costs)
 const ll mod = 1e9 + 7 ;
 const int lg = 20 ;
 

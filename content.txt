@@ -47,7 +47,7 @@ virtual_tree.cpp	Virtual (Auxiliary) Tree
 bridges.cpp	Bridges, Cut Vertices, Biconnected Comps
 eulerian_path.cpp	Eulerian Path/Circuit (Iterative Hierholzer)
 dinic.cpp	Dinic Max Flow + Min Cut
-mcmf_johnson.cpp	Min Cost Max Flow (Johnson Potentials, Limits)
+MCMF.cpp	Min Cost Max Flow (Johnson Potentials, Limits)
 matching.cpp	Hopcroft-Karp, Hungarian
 max_clique.cpp	Max Clique (Bron-Kerbosch)
 hld.cpp	Heavy-Light Decomposition

@@ -1,10 +1,10 @@
 // LCA, K-th Ancestor & Distance (Binary Lifting) | Build: O(N log N), Query: O(log N)
-// - 1-indexed vertices. Init: dep[root] = 0; dfs_lca(root, 0);
-// - jump(u, k) returns 0 if k > dep[u].
-// - is_anc(u, v): true if u is an ancestor of v (uses tin/tout Euler tour).
-const int N = 2e5 + 5, LOG = 20;
-vector<int> adj[N];
-int up[N][LOG], dep[N], tin[N], tout[N], timer;
+// - 1-indexed. Init: dep[root] = 0; dfs_lca(root, 0);
+// - Uses MX = 2e5+5 (avoids 80MB array on global N = 1e6+7; adjust MX if needed).
+// - jump(u, k) returns 0 if k > dep[u]. is_anc(u, v): true iff u is ancestor of v.
+const int MX = 2e5 + 5, LOG = 20;
+vector<int> adj[MX];
+int up[MX][LOG], dep[MX], tin[MX], tout[MX], timer;
 
 void dfs_lca(int u, int p) {
     tin[u] = ++timer;
@@ -18,6 +18,7 @@ void dfs_lca(int u, int p) {
 bool is_anc(int u, int v) { return tin[u] <= tin[v] && tout[v] <= tout[u]; }
 
 int jump(int u, int k) {
+    if (k > dep[u]) return 0;
     for (int j = 0; j < LOG; j++) if ((k >> j) & 1) u = up[u][j];
     return u;
 }

@@ -1,11 +1,11 @@
 // Eulerian Path / Circuit (Iterative Hierholzer) | O(V + E)
-// - Set directed = true for directed graph, false for undirected graph.
-// - add_edge(u, v, id): id in [0..m-1].
+// - Uses template pii, pb, all(x), sz(x).
+// - directed = true for directed graph, false for undirected. add_edge(u, v, id): id in [0..m-1].
 // - solve(n, m): returns {vertex_path, edge_id_path}; empty if no Eulerian path exists.
-// - For Eulerian circuit only: additionally check vertex_path.front() == vertex_path.back().
+// - For circuit only: additionally check vpath.front() == vpath.back().
 struct EulerPath {
     bool directed;
-    vector<vector<pair<int, int>>> adj;
+    vector<vector<pii>> adj;
     vector<int> in, out, ptr, vpath, epath;
     vector<bool> used;
 
@@ -13,8 +13,8 @@ struct EulerPath {
         : directed(dir), adj(n + 1), in(n + 1), out(n + 1), ptr(n + 1), used(m) {}
 
     void add_edge(int u, int v, int id) {
-        adj[u].push_back({v, id}); out[u]++; in[v]++;
-        if (!directed) { adj[v].push_back({u, id}); out[v]++; in[u]++; }
+        adj[u].pb({v, id}); out[u]++; in[v]++;
+        if (!directed) { adj[v].pb({u, id}); out[v]++; in[u]++; }
     }
 
     pair<vector<int>, vector<int>> solve(int n, int m) {
@@ -32,23 +32,23 @@ struct EulerPath {
         }
         if ((directed && (c_out > 1 || c_in > 1)) || (!directed && odd > 2)) return {{}, {}};
         if (m == 0) return {{1}, {}};
-        vector<pair<int, int>> st = {{start, -1}};
+        vector<pii> st = {{start, -1}};
         while (!st.empty()) {
             int u = st.back().first;
-            while (ptr[u] < (int)adj[u].size() && used[adj[u][ptr[u]].second]) ptr[u]++;
-            if (ptr[u] == (int)adj[u].size()) {
-                vpath.push_back(u);
-                if (st.back().second != -1) epath.push_back(st.back().second);
+            while (ptr[u] < sz(adj[u]) && used[adj[u][ptr[u]].second]) ptr[u]++;
+            if (ptr[u] == sz(adj[u])) {
+                vpath.pb(u);
+                if (st.back().second != -1) epath.pb(st.back().second);
                 st.pop_back();
             } else {
                 auto [v, id] = adj[u][ptr[u]++];
                 used[id] = true;
-                st.push_back({v, id});
+                st.pb({v, id});
             }
         }
-        if ((int)epath.size() != m) return {{}, {}};
-        reverse(vpath.begin(), vpath.end());
-        reverse(epath.begin(), epath.end());
+        if (sz(epath) != m) return {{}, {}};
+        reverse(all(vpath));
+        reverse(all(epath));
         return {vpath, epath};
     }
 };

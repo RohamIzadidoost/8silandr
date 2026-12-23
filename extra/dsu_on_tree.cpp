@@ -1,19 +1,18 @@
 // DSU on Tree (Sack / Small-to-Large) | O(N log N)
-// - Answers offline subtree queries for all u without extra memory overhead.
+// - Uses template global N. Uses `sub[]` instead of `sz[]` (avoids #define sz(x)).
 // - Usage: dfs_sz(1, 0); dfs_sack(1, 0, false);
 // - Customize upd(u, delta) [delta = +1 or -1] and save answer at `ans[u] = ...`.
-const int N = 2e5 + 5;
 vector<int> adj[N];
-int sz[N], heavy[N], tin[N], tout[N], flat[N], timer;
+int sub[N], heavy[N], tin[N], tout[N], flat[N], timer;
 int col[N], cnt[N], distinct_cnt, ans[N];
 
 void dfs_sz(int u, int p) {
     tin[u] = ++timer; flat[timer] = u;
-    sz[u] = 1; heavy[u] = 0;
+    sub[u] = 1; heavy[u] = 0;
     for (int v : adj[u]) if (v != p) {
         dfs_sz(v, u);
-        sz[u] += sz[v];
-        if (sz[v] > sz[heavy[u]]) heavy[u] = v;
+        sub[u] += sub[v];
+        if (sub[v] > sub[heavy[u]]) heavy[u] = v;
     }
     tout[u] = timer;
 }

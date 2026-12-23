@@ -1,15 +1,13 @@
 // Floyd-Warshall All-Pairs Shortest Path | O(V^3)
-// - 1-indexed. Always add edges with: d[u][v] = min(d[u][v], w); (handles parallel edges).
+// - Uses template INF = 1e16 and local FN = 505 (2D matrix cannot use global N = 1e6+7).
+// - 1-indexed. Add edges with: d[u][v] = min(d[u][v], w); (handles parallel edges).
 // - Negative cycle exists iff d[i][i] < 0 after floyd(n).
-// - Safe with negative weights (d[i][k] < INF && d[k][j] < INF prevents fake relaxations).
-const int N = 505;
-const ll INF = 1e17;
-ll d[N][N];
+const int FN = 505;
+ll d[FN][FN];
 
 void init_floyd(int n) {
     for (int i = 1; i <= n; i++)
-        for (int j = 1; j <= n; j++)
-            d[i][j] = (i == j ? 0 : INF);
+        for (int j = 1; j <= n; j++) d[i][j] = (i == j ? 0 : INF);
 }
 
 void floyd(int n) {

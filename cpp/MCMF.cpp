@@ -1,17 +1,15 @@
 // Min-Cost Max-Flow (Johnson Potentials + Auto SPFA) | O(F * E log V)
-// - Keep INF = 1e16 (NOT 1e18) to avoid overflow in potential/cost arithmetic.
-// - Undirected edge: call add_edge(u, v, cap, cost) & add_edge(v, u, cap, cost) separately
-//   (NEVER put cap on the reverse edge, its cost is -cost).
+// - Uses template INF = 1e16 (safe against potential/cost overflow) and S/T (avoids #define s second).
+// - Undirected edge: call add_edge(u, v, cap, cost) & add_edge(v, u, cap, cost) separately.
 // - spfa_init assumes NO initial negative cycles (always safe on DAGs / bipartite graphs).
 // - Flow used on edge e: check e.flow > 0.
-// solve(s, t, flow_lim, cost_lim, stop_pos) -> {flow, cost}:
-//   solve(s, t)                             : max-flow with min-cost
-//   solve(s, t, K)                          : up to K flow with min-cost (check flow == K)
-//   solve(s, t, MCMF::INF, B)               : max-flow with total cost <= B (budget limit)
-//   solve(s, t, MCMF::INF, MCMF::INF, true) : any flow, min-cost (negate w for max-profit; ans = -cost)
-//   solve(s, t, K, MCMF::INF, true)         : up to K flow, stop once path_cost >= 0
+// solve(S, T, flow_lim, cost_lim, stop_pos) -> {flow, cost}:
+//   solve(S, T)                     : max-flow with min-cost
+//   solve(S, T, K)                  : up to K flow with min-cost (check flow == K)
+//   solve(S, T, INF, B)             : max-flow with total cost <= B (budget limit)
+//   solve(S, T, INF, INF, true)     : any flow, min-cost (negate w for max-profit; ans = -cost)
+//   solve(S, T, K, INF, true)       : up to K flow, stop once path_cost >= 0
 struct MCMF {
-    static constexpr ll INF = 1e16;
     struct Edge { int to, rev; ll cap, flow, cost; };
     int n;
     bool has_neg = false;
@@ -24,15 +22,15 @@ struct MCMF {
     void add_edge(int u, int v, ll cap, ll cost) {
         if (u == v) return;
         if (cost < 0 && cap > 0) has_neg = true;
-        adj[u].push_back({v, (int)adj[v].size(), cap, 0, cost});
-        adj[v].push_back({u, (int)adj[u].size() - 1, 0, 0, -cost});
+        adj[u].pb({v, sz(adj[v]), cap, 0, cost});
+        adj[v].pb({u, sz(adj[u]) - 1, 0, 0, -cost});
     }
 
-    void spfa_init(int s) {
+    void spfa_init(int S) {
         pot.assign(n + 1, INF);
         vector<bool> inq(n + 1, false);
         queue<int> q;
-        pot[s] = 0; q.push(s); inq[s] = true;
+        pot[S] = 0; q.push(S); inq[S] = true;
         while (!q.empty()) {
             int u = q.front(); q.pop(); inq[u] = false;
             for (const Edge &e : adj[u])
@@ -44,42 +42,40 @@ struct MCMF {
         has_neg = false;
     }
 
-    bool dijkstra(int s, int t) {
+    bool dijkstra(int S, int T) {
         dist.assign(n + 1, INF);
         using P = pair<ll, int>;
         priority_queue<P, vector<P>, greater<P>> pq;
-        dist[s] = 0; pq.push({0, s});
+        dist[S] = 0; pq.push({0, S});
         while (!pq.empty()) {
             auto [d, u] = pq.top(); pq.pop();
             if (d != dist[u]) continue;
-            for (int i = 0; i < (int)adj[u].size(); i++) {
+            for (int i = 0; i < sz(adj[u]); i++) {
                 const Edge &e = adj[u][i];
                 if (e.cap > 0) {
                     ll nd = d + e.cost + pot[u] - pot[e.to];
-                    if (nd < dist[e.to]) {
-                        dist[e.to] = nd; pv[e.to] = u; pe[e.to] = i;
-                        pq.push({nd, e.to});
-                    }
+                    if (nd < dist[e.to])
+                        dist[e.to] = nd, pv[e.to] = u, pe[e.to] = i, pq.push({nd, e.to});
                 }
             }
         }
-        return dist[t] < INF;
+        return dist[T] < INF;
     }
 
-    pair<ll, ll> solve(int s, int t, ll flow_lim = INF, ll cost_lim = INF, bool stop_pos = false) {
-        if (has_neg) spfa_init(s);
+    pair<ll, ll> solve(int S, int T, ll flow_lim = INF, ll cost_lim = INF, bool stop_pos = false) {
+        if (has_neg) spfa_init(S);
         ll tot_f = 0, tot_c = 0;
-        while (tot_f < flow_lim && dijkstra(s, t)) {
+        while (tot_f < flow_lim && dijkstra(S, T)) {
             for (int i = 0; i <= n; i++) if (dist[i] < INF) pot[i] += dist[i];
-            ll pc = pot[t];
+            ll pc = pot[T];
             if (stop_pos && pc >= 0) break;
             ll push = flow_lim - tot_f;
-            for (int v = t; v != s; v = pv[v]) push = min(push, adj[pv[v]][pe[v]].cap);
+            for (int v = T; v != S; v = pv[v]) push = min(push, adj[pv[v]][pe[v]].cap);
             if (cost_lim < INF && pc > 0) {
                 if (tot_c + pc > cost_lim) break;
                 push = min(push, (cost_lim - tot_c) / pc);
             }
-            for (int v = t; v != s; v = pv[v]) {
+            for (int v = T; v != S; v = pv[v]) {
                 Edge &e = adj[pv[v]][pe[v]];
                 e.cap -= push; e.flow += push;
                 adj[v][e.rev].cap += push; adj[v][e.rev].flow -= push;

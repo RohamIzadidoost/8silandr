@@ -1,19 +1,18 @@
 // Bellman-Ford (Shortest Path, -INF Propagation & Negative Cycle Extraction) | O(VE)
-// - 1-indexed vertices, supports negative edge weights.
-// - bellman(s, n): fills d[1..n]; INF = unreachable, -INF = affected by a neg cycle.
-//   Returns true iff NO negative cycle is reachable from s.
+// - Uses template INF = 1e16 and N (assumes n * max(|w|) < INF).
+// - bellman(S, n): fills d[1..n]; INF = unreachable, -INF = affected by a neg cycle.
+//   Returns true iff NO negative cycle is reachable from S.
 // - find_neg_cycle(n): returns vertices of ANY negative cycle in the graph (empty if none).
-const int N = 2505;
-const ll INF = 1e17;
+const int N = 2e5 + 5;    // template N if it has one
 struct Edge { int u, v; ll w; };
 vector<Edge> edges;
 ll d[N];
 int par[N];
 
-bool bellman(int s, int n) {
+bool bellman(int S, int n) {
     fill(d, d + n + 1, INF);
     fill(par, par + n + 1, -1);
-    d[s] = 0;
+    d[S] = 0;
     for (int i = 1; i < n; i++) {
         bool ch = false;
         for (auto [u, v, w] : edges)
@@ -42,9 +41,9 @@ vector<int> find_neg_cycle(int n) {
     for (int i = 0; i < n; i++) x = p[x];
     vector<int> cyc;
     for (int v = x; ; v = p[v]) {
-        cyc.push_back(v);
-        if (v == x && cyc.size() > 1) break;
+        cyc.pb(v);
+        if (v == x && sz(cyc) > 1) break;
     }
-    reverse(cyc.begin(), cyc.end());
+    reverse(all(cyc));
     return cyc;
 }

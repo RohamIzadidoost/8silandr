@@ -1,14 +1,13 @@
 // Tarjan Bridges & Articulation Points (Cut Vertices) | O(V + E)
-// - Handles parallel edges (tracks parent edge id `pe`), self-loops, and disconnected graphs.
+// - Uses template global N (1e6+7), pii, pb. Handles parallel edges, self-loops & disconnected graphs.
 // - Edges are 0..m-1, vertices are 1..n. Call reset_tarjan(n, m) between test cases.
-const int N = 2e5 + 5, M = 4e5 + 5;
-vector<pair<int, int>> adj[N];
+vector<pii> adj[N];
 int tin[N], low[N], timer;
-bool is_cut[N], is_bridge[M];
+bool is_cut[N], is_bridge[N];
 
 void add_edge(int u, int v, int id) {
-    adj[u].push_back({v, id});
-    adj[v].push_back({u, id});
+    adj[u].pb({v, id});
+    adj[v].pb({u, id});
 }
 
 void dfs_tarjan(int u, int pe) {
